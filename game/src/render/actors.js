@@ -287,6 +287,11 @@ export function drawHeron(ctx, heron, camera, seconds) {
 }
 
 /** Hounds: low, long and wrong-jointed, with a ridge of spines and two coals for eyes. */
+/** A bold hound is the pack's alpha: half again taller, so the pack has a shape you can read. */
+export function houndScale(hound) {
+  return hound.bold ? 1.78 : 1.58;
+}
+
 export function drawHound(ctx, hound, camera, seconds, night = false) {
   const x = hound.x - camera.x;
   const y = hound.y;
@@ -300,12 +305,13 @@ export function drawHound(ctx, hound, camera, seconds, night = false) {
   ctx.globalAlpha = hound.dead ? 0.72 : 0.38;
   ctx.fillStyle = '#000';
   ctx.beginPath();
-  ctx.ellipse(x, y + 1, hound.dead ? 34 : 30, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y + 1, (hound.dead ? 34 : 30) * (hound.bold ? 1.12 : 1), 5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
+  const scale = houndScale(hound);
   ctx.translate(x, y);
-  ctx.scale(facing * 1.58, 1.58);
+  ctx.scale(facing * scale, scale);
   if (hound.dead) ctx.rotate(0.16);
 
   const bodyY = hound.dead ? -4 : -22 - crouch;
@@ -359,10 +365,10 @@ export function drawHound(ctx, hound, camera, seconds, night = false) {
 
   // Spine ridge: a jagged mane from shoulders to hips.
   ctx.strokeStyle = hurt ? '#6f4336' : '#454c58';
-  ctx.lineWidth = 1.7;
+  ctx.lineWidth = hound.bold ? 1.9 : 1.7;
   for (let index = 0; index < 6; index += 1) {
     const spineX = -18 + index * 7;
-    const lift = 5 + Math.sin(index * 1.4) * 3 + (lunging ? 2 : 0);
+    const lift = 5 + Math.sin(index * 1.4) * 3 + (lunging ? 2 : 0) + (hound.bold ? 2.6 : 0);
     ctx.beginPath();
     ctx.moveTo(spineX, bodyY - 8);
     ctx.lineTo(spineX - 3, bodyY - 8 - lift);
@@ -448,10 +454,10 @@ export function drawHoundNightGlow(ctx, hound, camera, seconds, fireX) {
   const x = hound.x - camera.x;
   if (x < -160 || x > 1460 || hound.dead) return;
   const y = hound.y;
-  const s = 1.58;
+  const s = houndScale(hound);
   const facing = hound.dir;
   const crouch = hound.state === 'lunge' ? 6 : hound.state === 'recoil' ? 3 : 0;
-  const eyeX = x + facing * 44;
+  const eyeX = x + facing * 44 * (s / 1.58);
   const eyeY = y - (34 + crouch) * s + 1;
 
   ctx.save();
