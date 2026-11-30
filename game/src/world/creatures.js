@@ -103,9 +103,10 @@ function attackClock(hound, dt) {
   hound.growl += dt;
 }
 
-/** A spear thrust or a torch swing lands on every hound inside the arc ahead of the player. */
+/** A spear thrust or a torch swing lands on every hound inside the arc ahead of the player.
+ * Returns the hits as {hound, damage} records so the caller can light the strike. */
 export function strikeHounds(hounds, player, damage) {
-  let hits = 0;
+  const hits = [];
   for (const hound of hounds) {
     if (hound.dead) continue;
     const dx = hound.x - player.x;
@@ -118,7 +119,7 @@ export function strikeHounds(hounds, player, damage) {
     hound.stateClock = 0;
     hound.x += player.facing * 16;
     if (hound.hp <= 0) hound.dead = true;
-    hits += 1;
+    hits.push({ hound, damage });
   }
   return hits;
 }

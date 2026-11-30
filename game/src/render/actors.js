@@ -309,8 +309,8 @@ export function drawHound(ctx, hound, camera, seconds, night = false) {
   if (hound.dead) ctx.rotate(0.16);
 
   const bodyY = hound.dead ? -4 : -22 - crouch;
-  const coat = hurt ? '#6e3c2e' : night ? '#1a1f2a' : hound.bold ? '#22242c' : '#1c2028';
-  const rim = hurt ? 'rgba(240, 170, 130, 0.6)' : night ? 'rgba(176, 198, 234, 0.44)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
+  const coat = hurt ? (night ? '#33262b' : '#6e3c2e') : night ? '#1a1f2a' : hound.bold ? '#22242c' : '#1c2028';
+  const rim = hurt ? (night ? 'rgba(255, 158, 118, 0.66)' : 'rgba(240, 170, 130, 0.6)') : night ? 'rgba(176, 198, 234, 0.44)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
 
   // Tail: a thin kinked cord held out straight when it runs.
   ctx.strokeStyle = coat;
@@ -459,7 +459,7 @@ export function drawHoundNightGlow(ctx, hound, camera, seconds, fireX) {
     // A pool of warm air around the animal: it is standing at the edge of the light.
     ctx.globalCompositeOperation = 'lighter';
     const heat = ctx.createRadialGradient(x + facing * 16, y - 24, 3, x + facing * 16, y - 24, 56);
-    heat.addColorStop(0, 'rgba(255, 150, 66, 0.2)');
+    heat.addColorStop(0, 'rgba(255, 150, 66, 0.15)');
     heat.addColorStop(1, 'rgba(255, 130, 50, 0)');
     ctx.fillStyle = heat;
     ctx.beginPath();

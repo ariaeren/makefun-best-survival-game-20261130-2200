@@ -40,6 +40,9 @@ export class Game {
     this.seconds = 0;
     this.events = [];
     this.showHint = true;
+    this.floaters = [];
+    this.sparks = [];
+    this.flashes = [];
   }
 
   /** One frame of the moor. `input` may be the keyboard adapter or a scene's scripted stand-in. */
@@ -76,6 +79,7 @@ export class Game {
     this.stepCamera(step);
     if (this.player.health <= 0) this.dead = true;
 
+    this.stepEffects(step);
     this.promptText = this.contextPrompt();
     this.hintFor = this.nearestNode();
   }
@@ -216,12 +220,90 @@ export class Game {
     this.events.push('swing');
     const profile = this.profileOfSwing();
     const hits = strikeHounds(this.hounds, this.player, profile.damage);
-    if (hits > 0) {
+    for (const hit of hits) this.spawnHitFx(hit.hound, hit.damage);
+    if (hits.length > 0) {
       const down = this.hounds.filter((hound) => hound.dead).length;
       this.toast = profile.kind === 'spear' ? 'The spear takes a hound.' : 'You beat it back.';
       if (down > 0) this.toast = 'A hound goes down.';
     }
     return { profile, hits };
+  }
+
+  /** A strike reads at once: a hit number over the animal and a spray of embers off the spear. */
+  spawnHitFx(hound, damage) {
+    const dir = this.player.facing;
+    this.floaters.push({
+      x: hound.x + dir * 6,
+      y: hound.y - 56,
+      text: `-${Math.round(damage)}`,
+      clock: 0,
+      life: 0.95,
+      color: '#ffe0b0',
+    });
+    this.flashes.push({ x: hound.x + dir * 8, y: hound.y - 40, clock: 0, life: 0.26 });
+    for (let index = 0; index < 10; index += 1) {
+      const spread = index / 9 - 0.5;
+      this.sparks.push({
+        x: hound.x + dir * 10,
+        y: hound.y - 40 + spread * 12,
+        vx: dir * (26 + (index % 4) * 24),
+        vy: -78 + spread * 96,
+        clock: 0,
+        life: 0.3 + (index % 5) * 0.035,
+        color: index % 3 === 0 ? '#fff2d4' : '#ffc47e',
+      });
+    }
+  }
+
+  stepEffects(dt) {
+    for (const floater of this.floaters) floater.clock += dt;
+    this.floaters = this.floaters.filter((floater) => floater.clock < floater.life);
+    for (const spark of this.sparks) spark.clock += dt;
+    this.sparks = this.sparks.filter((spark) => spark.clock < spark.life);
+    for (const flash of this.flashes) flash.clock += dt;
+    this.flashes = this.flashes.filter((flash) => flash.clock < flash.life);
+  }
+
+  drawEffects(ctx) {
+    const cam = this.camera.x;
+    ctx.save();
+    ctx.textAlign = 'center';
+    for (const floater of this.floaters) {
+      const t = floater.clock / floater.life;
+      const x = floater.x - cam;
+      const y = floater.y - floater.clock * 26;
+      ctx.globalAlpha = Math.max(0, 1 - t * t);
+      ctx.font = '700 15px "Liberation Sans", sans-serif';
+      ctx.fillStyle = 'rgba(8, 9, 7, 0.72)';
+      ctx.fillText(floater.text, x + 1, y + 1);
+      ctx.fillStyle = floater.color;
+      ctx.fillText(floater.text, x, y);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (const flash of this.flashes) {
+      const t = flash.clock / flash.life;
+      const x = flash.x - cam;
+      const radius = 26 + t * 14;
+      const burst = ctx.createRadialGradient(x, flash.y, 1, x, flash.y, radius);
+      burst.addColorStop(0, `rgba(255, 246, 220, ${(0.9 * (1 - t)).toFixed(3)})`);
+      burst.addColorStop(0.38, `rgba(255, 196, 122, ${(0.5 * (1 - t)).toFixed(3)})`);
+      burst.addColorStop(1, 'rgba(255, 146, 58, 0)');
+      ctx.fillStyle = burst;
+      ctx.beginPath();
+      ctx.arc(x, flash.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const spark of this.sparks) {
+      const t = spark.clock / spark.life;
+      const x = spark.x - cam + spark.vx * spark.clock;
+      const y = spark.y + spark.vy * spark.clock + 260 * spark.clock * spark.clock;
+      ctx.globalAlpha = Math.max(0, (1 - t) * 0.95);
+      ctx.fillStyle = spark.color;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.8 * (1 - t) + 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   profileOfSwing() {
@@ -335,6 +417,7 @@ export class Game {
       for (const hound of this.hounds) drawHoundNightGlow(ctx, hound, this.camera, this.seconds, fireX);
       drawPlayerNightRim(ctx, this.player, this.camera, this.seconds, rimSide);
     }
+    this.drawEffects(ctx);
     if (this.dead) this.drawEndScreen(ctx);
   }
 

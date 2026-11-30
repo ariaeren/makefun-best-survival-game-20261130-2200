@@ -191,7 +191,6 @@ const BUILDERS = {
     addItem(game.bag, 'ration', 2);
     raiseAt(game, 'leanto', 1400);
     const fire = raiseAt(game, 'campfire', 1310);
-    raiseAt(game, 'fence', 1130);
     if (fire !== null) fire.fuel = 62;
     game.player.y = groundAt(game.player.x);
     game.player.facing = -1;
@@ -199,23 +198,31 @@ const BUILDERS = {
     game.player.hunger = 33;
     game.player.spearOut = true;
     game.bag.selected = 3;
-    const lunger = makeHound(1074, true);
-    lunger.state = 'lunge';
-    lunger.dir = 1;
-    lunger.stateClock = 0.12;
-    const watcher = makeHound(980, false);
-    watcher.state = 'stalk';
-    watcher.stateClock = 0.5;
-    game.hounds = [lunger, watcher];
     placeHerons(game, [-260, 3010]);
     game.seconds = 51.7;
     frameCamera(game);
     game.update(1 / 60, input);
     frameCamera(game);
-    game.player.spearOut = true;
+    // The lunging hound is caught on the spear this instant: a recoil, a red flank, a hit
+    // number and a spray of embers. The other still stalks, so the threat stays on screen.
+    const lunger = makeHound(1102, true);
+    lunger.state = 'lunge';
+    lunger.dir = 1;
+    lunger.stateClock = 0.12;
+    const watcher = makeHound(930, false);
+    watcher.state = 'stalk';
+    watcher.stateClock = 0.5;
+    game.hounds = [lunger, watcher];
+    game.player.facing = -1;
+    game.swing();
     game.player.attackClock = 0.18;
+    lunger.hurtClock = 0.26;
+    for (const floater of game.floaters) floater.clock = 0.12;
+    for (const spark of game.sparks) spark.clock = 0.1;
+    for (const flash of game.flashes) flash.clock = 0.07;
+    game.player.spearOut = true;
     game.promptText = '';
-    game.toast = 'A hound lunges — 41 health left.';
+    game.toast = 'The spear takes a hound.';
     return { game, input };
   },
 };
