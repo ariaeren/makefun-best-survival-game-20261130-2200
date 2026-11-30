@@ -454,6 +454,12 @@ export class Game {
     }
     this.drawEffects(ctx);
     drawSquall(ctx, this.squall, this.seconds);
+    // A soft vignette settles the eye on the fire and the figure at the middle of the moor.
+    const vignette = ctx.createRadialGradient(VIEW.width / 2, 236, 200, VIEW.width / 2, 236, 780);
+    vignette.addColorStop(0, 'rgba(6, 8, 10, 0)');
+    vignette.addColorStop(1, 'rgba(6, 8, 10, 0.3)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
     if (this.dead) this.drawEndScreen(ctx);
   }
 
