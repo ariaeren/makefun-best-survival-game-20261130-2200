@@ -133,9 +133,13 @@ const BUILDERS = {
       }
     }
     if (reed !== null) {
-      walkTo(game, input, reed.x + 50);
+      walkTo(game, input, reed.x + 46);
+      reed.taken = 0.2; // just cut: the clump is stripped and already growing back
     }
     placeHerons(game, [1000, 1100]);
+    // A third heron lifts off the pool, wings up, so the shallow water is alive at any size.
+    const rising = game.herons[0] ? { ...game.herons[0], x: 902, y: groundAt(902), state: 'flee', stateClock: 0.2, wing: 1, dir: 1, bob: 0.9 } : null;
+    if (rising !== null) game.herons.push(rising);
     game.showHint = false;
     game.player.facing = 1;
     game.seconds = 31.2;
@@ -145,6 +149,12 @@ const BUILDERS = {
     game.update(1 / 60, input);
     game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30 - 110, 0, WORLD_WIDTH - VIEW.width);
     game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
+    // The haul reads in the world and in the HUD at once.
+    if (reed !== null) {
+      game.spawnPickupFx(reed.x - 6, reed.y - 74, '+2 REEDS');
+      for (const floater of game.floaters) floater.clock = 0.18;
+      for (const spark of game.sparks) spark.clock = 0.12;
+    }
     game.toast = '';
     return { game, input };
   },
@@ -209,7 +219,7 @@ const BUILDERS = {
     lunger.state = 'lunge';
     lunger.dir = 1;
     lunger.stateClock = 0.12;
-    const watcher = makeHound(930, false);
+    const watcher = makeHound(856, false);
     watcher.state = 'stalk';
     watcher.stateClock = 0.5;
     game.hounds = [lunger, watcher];
@@ -222,7 +232,7 @@ const BUILDERS = {
     for (const flash of game.flashes) flash.clock = 0.07;
     game.player.spearOut = true;
     game.promptText = '';
-    game.toast = 'The spear takes a hound.';
+    game.toast = '';
     return { game, input };
   },
 };

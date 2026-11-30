@@ -309,8 +309,8 @@ export function drawHound(ctx, hound, camera, seconds, night = false) {
   if (hound.dead) ctx.rotate(0.16);
 
   const bodyY = hound.dead ? -4 : -22 - crouch;
-  const coat = hurt ? (night ? '#33262b' : '#6e3c2e') : night ? '#1a1f2a' : hound.bold ? '#22242c' : '#1c2028';
-  const rim = hurt ? (night ? 'rgba(255, 158, 118, 0.66)' : 'rgba(240, 170, 130, 0.6)') : night ? 'rgba(176, 198, 234, 0.44)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
+  const coat = hurt ? (night ? '#241b21' : '#5e3330') : night ? '#1a1f2a' : hound.bold ? '#22242c' : '#1c2028';
+  const rim = hurt ? (night ? 'rgba(240, 130, 96, 0.52)' : 'rgba(240, 170, 130, 0.6)') : night ? 'rgba(176, 198, 234, 0.44)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
 
   // Tail: a thin kinked cord held out straight when it runs.
   ctx.strokeStyle = coat;
@@ -358,7 +358,7 @@ export function drawHound(ctx, hound, camera, seconds, night = false) {
   }
 
   // Spine ridge: a jagged mane from shoulders to hips.
-  ctx.strokeStyle = hurt ? '#8a5642' : '#454c58';
+  ctx.strokeStyle = hurt ? '#6f4336' : '#454c58';
   ctx.lineWidth = 1.7;
   for (let index = 0; index < 6; index += 1) {
     const spineX = -18 + index * 7;
@@ -459,7 +459,7 @@ export function drawHoundNightGlow(ctx, hound, camera, seconds, fireX) {
     // A pool of warm air around the animal: it is standing at the edge of the light.
     ctx.globalCompositeOperation = 'lighter';
     const heat = ctx.createRadialGradient(x + facing * 16, y - 24, 3, x + facing * 16, y - 24, 56);
-    heat.addColorStop(0, 'rgba(255, 150, 66, 0.15)');
+    heat.addColorStop(0, 'rgba(255, 150, 66, 0.1)');
     heat.addColorStop(1, 'rgba(255, 130, 50, 0)');
     ctx.fillStyle = heat;
     ctx.beginPath();

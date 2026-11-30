@@ -205,7 +205,27 @@ export class Game {
     node.taken = 0.0001;
     this.events.push('gather');
     const kind = nodeKind(node.kind);
-    this.toast = `+${yieldOf.count} ${kind.label}`;
+    const haul = `+${yieldOf.count} ${yieldOf.count === 1 ? kind.one : kind.label}`;
+    this.toast = haul;
+    this.spawnPickupFx(node.x, node.y, haul.toUpperCase());
+  }
+
+  /** A gather reads at once: the haul lifts off the plant on a few pale motes. */
+  spawnPickupFx(x, y, text) {
+    this.floaters.push({ x, y: y - 50, text, clock: 0, life: 1.2, color: '#ffecc0', size: 18, rise: 34 });
+    for (let index = 0; index < 7; index += 1) {
+      const spread = index / 6 - 0.5;
+      this.sparks.push({
+        x: x + spread * 10,
+        y: y - 26 + spread * 10,
+        vx: spread * 30,
+        vy: -58 - (index % 3) * 16,
+        clock: 0,
+        life: 0.42 + (index % 4) * 0.06,
+        color: index % 2 === 0 ? '#ffe4ab' : '#f3c775',
+        radius: 1.5,
+      });
+    }
   }
 
   restUntilDawn() {
@@ -234,15 +254,17 @@ export class Game {
     const dir = this.player.facing;
     this.floaters.push({
       x: hound.x + dir * 6,
-      y: hound.y - 56,
+      y: hound.y - 84,
       text: `-${Math.round(damage)}`,
       clock: 0,
       life: 0.95,
       color: '#ffe0b0',
+      size: 19,
+      rise: 30,
     });
-    this.flashes.push({ x: hound.x + dir * 8, y: hound.y - 40, clock: 0, life: 0.26 });
-    for (let index = 0; index < 10; index += 1) {
-      const spread = index / 9 - 0.5;
+    this.flashes.push({ x: hound.x + dir * 16, y: hound.y - 38, clock: 0, life: 0.24 });
+    for (let index = 0; index < 12; index += 1) {
+      const spread = index / 11 - 0.5;
       this.sparks.push({
         x: hound.x + dir * 10,
         y: hound.y - 40 + spread * 12,
@@ -271,9 +293,9 @@ export class Game {
     for (const floater of this.floaters) {
       const t = floater.clock / floater.life;
       const x = floater.x - cam;
-      const y = floater.y - floater.clock * 26;
+      const y = floater.y - floater.clock * (floater.rise ?? 26);
       ctx.globalAlpha = Math.max(0, 1 - t * t);
-      ctx.font = '700 15px "Liberation Sans", sans-serif';
+      ctx.font = `700 ${floater.size ?? 15}px "Liberation Sans", sans-serif`;
       ctx.fillStyle = 'rgba(8, 9, 7, 0.72)';
       ctx.fillText(floater.text, x + 1, y + 1);
       ctx.fillStyle = floater.color;
@@ -283,10 +305,10 @@ export class Game {
     for (const flash of this.flashes) {
       const t = flash.clock / flash.life;
       const x = flash.x - cam;
-      const radius = 26 + t * 14;
+      const radius = 20 + t * 12;
       const burst = ctx.createRadialGradient(x, flash.y, 1, x, flash.y, radius);
-      burst.addColorStop(0, `rgba(255, 246, 220, ${(0.9 * (1 - t)).toFixed(3)})`);
-      burst.addColorStop(0.38, `rgba(255, 196, 122, ${(0.5 * (1 - t)).toFixed(3)})`);
+      burst.addColorStop(0, `rgba(255, 246, 220, ${(0.78 * (1 - t)).toFixed(3)})`);
+      burst.addColorStop(0.38, `rgba(255, 196, 122, ${(0.34 * (1 - t)).toFixed(3)})`);
       burst.addColorStop(1, 'rgba(255, 146, 58, 0)');
       ctx.fillStyle = burst;
       ctx.beginPath();
@@ -300,7 +322,7 @@ export class Game {
       ctx.globalAlpha = Math.max(0, (1 - t) * 0.95);
       ctx.fillStyle = spark.color;
       ctx.beginPath();
-      ctx.arc(x, y, 1.8 * (1 - t) + 0.5, 0, Math.PI * 2);
+      ctx.arc(x, y, (spark.radius ?? 1.8) * (1 - t) + 0.5, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();

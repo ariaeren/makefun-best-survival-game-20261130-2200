@@ -5,11 +5,11 @@
 import { MOOR, WATERLINE, WORLD_WIDTH } from '../config.js';
 
 const NODE_KINDS = {
-  reed: { item: 'reed', label: 'reeds', yield: [1, 2], regrow: 74, reach: 62 },
-  bush: { item: 'berry', label: 'emberberries', yield: [1, 2], regrow: 96, reach: 54 },
-  rock: { item: 'flint', label: 'flint', yield: [1, 2], regrow: 130, reach: 58 },
-  deadwood: { item: 'wood', label: 'deadwood', yield: [1, 2], regrow: 88, reach: 66 },
-  caps: { item: 'cap', label: 'embercaps', yield: [1, 2], regrow: 110, reach: 48 },
+  reed: { item: 'reed', label: 'reeds', one: 'reed', yield: [1, 2], regrow: 74, reach: 62 },
+  bush: { item: 'berry', label: 'emberberries', one: 'emberberry', yield: [1, 2], regrow: 96, reach: 54 },
+  rock: { item: 'flint', label: 'flint', one: 'flint', yield: [1, 2], regrow: 130, reach: 58 },
+  deadwood: { item: 'wood', label: 'deadwood', one: 'deadwood', yield: [1, 2], regrow: 88, reach: 66 },
+  caps: { item: 'cap', label: 'embercaps', one: 'embercap', yield: [1, 2], regrow: 110, reach: 48 },
 };
 
 export function nodeKind(kind) {
