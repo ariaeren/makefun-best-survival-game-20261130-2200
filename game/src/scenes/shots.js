@@ -125,7 +125,7 @@ const BUILDERS = {
     let reed = null;
     let bestGap = Infinity;
     for (const node of game.nodes) {
-      if (node.kind !== 'reed' || moorHeightAt(node.x) > 330) continue;
+      if (node.kind !== 'reed' || moorHeightAt(node.x) > 334) continue;
       const gap = Math.abs(node.x - 760);
       if (gap < bestGap) {
         bestGap = gap;
@@ -143,7 +143,7 @@ const BUILDERS = {
     game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
     frameCamera(game);
     game.update(1 / 60, input);
-    game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30, 0, WORLD_WIDTH - VIEW.width);
+    game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30 - 110, 0, WORLD_WIDTH - VIEW.width);
     game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
     game.toast = '';
     return { game, input };
@@ -166,7 +166,7 @@ const BUILDERS = {
     game.player.health = 84;
     game.player.hunger = 64;
     game.player.spearOut = true;
-    game.bag.selected = 6;
+    game.bag.selected = 5;
     game.craftingOpen = true;
     placeHerons(game, [1160, 1252]);
     game.seconds = 8.6;
@@ -198,7 +198,7 @@ const BUILDERS = {
     game.player.health = 41;
     game.player.hunger = 33;
     game.player.spearOut = true;
-    game.bag.selected = 4;
+    game.bag.selected = 3;
     const lunger = makeHound(1074, true);
     lunger.state = 'lunge';
     lunger.dir = 1;
