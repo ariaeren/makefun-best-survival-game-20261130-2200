@@ -57,8 +57,9 @@ function paint() {
   }
 }
 
+window.__game = game;
+
 if (shot !== null) {
-  window.__game = game;
   paint();
   window.__shotReady = true;
 } else {

@@ -120,18 +120,15 @@ const BUILDERS = {
       }
     }
     if (reed !== null) {
-      walkTo(game, input, reed.x - 76);
-      input.script.edges.add('gather');
-      game.update(1 / 60, input);
+      walkTo(game, input, reed.x + 50);
     }
     game.player.facing = 1;
     game.seconds = 31.2;
-    game.player.facing = 1;
+    game.player.facing = -1;
     game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
     frameCamera(game);
-    game.camera.x = clamp(game.camera.x - 96, 0, WORLD_WIDTH - VIEW.width);
     game.update(1 / 60, input);
-    game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30 - 96, 0, WORLD_WIDTH - VIEW.width);
+    game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30, 0, WORLD_WIDTH - VIEW.width);
     game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
     game.toast = '';
     return { game, input };
@@ -162,13 +159,13 @@ const BUILDERS = {
     frameCamera(game);
     game.craftingOpen = true;
     game.player.spearOut = true;
-    game.promptText = 'E · FEED THE FIRE (9 deadwood)';
+    game.promptText = 'WORKSHOP · CLICK A RECIPE · C TO CLOSE';
     game.toast = '';
     return { game, input };
   },
 
   night(game) {
-    game.reset({ day: 4, timeOfDay: 0.86, playerX: 1200 });
+    game.reset({ day: 4, timeOfDay: 0.86, playerX: 1180 });
     const input = scriptedInput();
     addItem(game.bag, 'reed', 4);
     addItem(game.bag, 'wood', 3);
@@ -178,7 +175,7 @@ const BUILDERS = {
     addItem(game.bag, 'ration', 2);
     raiseAt(game, 'leanto', 1400);
     const fire = raiseAt(game, 'campfire', 1310);
-    raiseAt(game, 'fence', 1252);
+    raiseAt(game, 'fence', 1130);
     if (fire !== null) fire.fuel = 62;
     game.player.y = groundAt(game.player.x);
     game.player.facing = -1;
@@ -186,11 +183,11 @@ const BUILDERS = {
     game.player.hunger = 33;
     game.player.spearOut = true;
     game.bag.selected = 4;
-    const lunger = makeHound(1126, true);
+    const lunger = makeHound(1074, true);
     lunger.state = 'lunge';
     lunger.dir = 1;
     lunger.stateClock = 0.12;
-    const watcher = makeHound(1028, false);
+    const watcher = makeHound(980, false);
     watcher.state = 'stalk';
     watcher.stateClock = 0.5;
     game.hounds = [lunger, watcher];

@@ -21,7 +21,7 @@ export function drawPlayer(ctx, player, camera, seconds, rimSide = 0) {
   ctx.globalAlpha = 1;
 
   ctx.translate(x, y - bob);
-  ctx.scale(facing * 1.16, 1.16);
+  ctx.scale(facing * 1.26, 1.26);
 
   // Legs: two dark strokes, the stride broken by the walk clock.
   ctx.strokeStyle = '#2a2b25';
@@ -182,12 +182,12 @@ export function drawHound(ctx, hound, camera, seconds, night = false) {
   ctx.globalAlpha = 1;
 
   ctx.translate(x, y);
-  ctx.scale(facing * 1.34, 1.34);
+  ctx.scale(facing * 1.44, 1.44);
   if (hound.dead) ctx.rotate(0.16);
 
   const bodyY = hound.dead ? -4 : -22 - crouch;
   const coat = hurt ? '#6e3c2e' : night ? '#262c38' : hound.bold ? '#22242c' : '#1c2028';
-  const rim = hurt ? 'rgba(240, 170, 130, 0.6)' : night ? 'rgba(206, 220, 246, 0.7)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
+  const rim = hurt ? 'rgba(240, 170, 130, 0.6)' : night ? 'rgba(196, 212, 240, 0.48)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
 
   // Tail: a thin kinked cord held out straight when it runs.
   ctx.strokeStyle = coat;
@@ -325,7 +325,7 @@ export function drawHoundNightGlow(ctx, hound, camera, seconds, fireX) {
   const x = hound.x - camera.x;
   if (x < -160 || x > 1460 || hound.dead) return;
   const y = hound.y;
-  const s = 1.34;
+  const s = 1.44;
   const facing = hound.dir;
   const crouch = hound.state === 'lunge' ? 6 : hound.state === 'recoil' ? 3 : 0;
   const eyeX = x + facing * 44;

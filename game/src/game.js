@@ -317,7 +317,7 @@ export class Game {
 
     const node = this.nearestNode();
     if (node !== null && this.promptText.startsWith('E · GATHER')) {
-      drawWorldHint(ctx, node.x, node.y, `E · ${nodeKind(node.kind).label}`, this.camera, 0.85 * light + 0.15);
+      drawWorldHint(ctx, node.x, node.y, `E · ${nodeKind(node.kind).label.toUpperCase()}`,  this.camera, 0.85 * light + 0.15);
     }
 
     drawGroundMist(ctx, this.camera, t, this.seconds);

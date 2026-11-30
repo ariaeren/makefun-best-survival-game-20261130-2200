@@ -140,6 +140,7 @@ export function drawRidgeTrees(ctx, timeOfDay) {
 export function drawGround(ctx, camera, timeOfDay, seconds, sky) {
   const light = daylightAt(timeOfDay);
   const low = sky?.low ?? 'rgb(70, 78, 96)';
+  const zenith = sky?.top ?? 'rgb(58, 74, 102)';
   const left = Math.floor(camera.x) - 40;
   const right = Math.ceil(camera.x + VIEW.width) + 40;
   const STEP = 4;
@@ -173,8 +174,9 @@ export function drawGround(ctx, camera, timeOfDay, seconds, sky) {
       ctx.rect(x - camera.x, WATERLINE, STEP + 1, floor - WATERLINE + 4);
     }
     const water = ctx.createLinearGradient(0, WATERLINE, 0, WATERLINE + wettest + 8);
-    water.addColorStop(0, blend('#1b2b36', low, 0.42 + light * 0.28));
-    water.addColorStop(0.55, blend('#111c25', low, 0.2 + light * 0.16));
+    water.addColorStop(0, blend('#20303c', zenith, 0.34 + light * 0.34));
+    water.addColorStop(0.22, blend('#1a2733', low, 0.2 + light * 0.16));
+    water.addColorStop(0.6, '#101a23');
     water.addColorStop(1, '#080e13');
     ctx.fillStyle = water;
     ctx.fill();
@@ -183,7 +185,7 @@ export function drawGround(ctx, camera, timeOfDay, seconds, sky) {
     ctx.restore();
 
     // The wet line where water meets bank, and a slow ripple or two.
-    ctx.strokeStyle = `rgba(${light > 0.5 ? '212, 226, 232' : '150, 186, 208'}, ${(0.14 + light * 0.16).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${light > 0.5 ? '224, 238, 244' : '156, 190, 214'}, ${(0.2 + light * 0.22).toFixed(3)})`;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
     for (let x = left; x <= right; x += STEP) {
