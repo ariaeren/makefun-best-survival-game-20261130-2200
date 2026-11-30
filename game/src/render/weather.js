@@ -15,8 +15,8 @@ for (let index = 0; index < 150; index += 1) {
     y: rand() * 540,
     len: near ? 22 + rand() * 18 : 9 + rand() * 11,
     speed: near ? 900 + rand() * 220 : 620 + rand() * 160,
-    alpha: near ? 0.18 + rand() * 0.14 : 0.09 + rand() * 0.1,
-    width: near ? 1.5 : 1,
+    alpha: near ? 0.24 + rand() * 0.14 : 0.12 + rand() * 0.1,
+    width: near ? 1.7 : 1.1,
     slant: near ? 0.34 : 0.26,
   });
 }
