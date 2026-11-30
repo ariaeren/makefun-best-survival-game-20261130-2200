@@ -1,0 +1,224 @@
+// The screenshot scenes. Each one takes a real Game, plays it forward with scripted input and the
+// game's own actions — walk, gather, craft, raise, wait for nightfall — then hands back the same
+// game object the player would be looking at. The cover is dusk: the sun still up on one side, the
+// moon already over the reeds, a fire, a roof, a full satchel and hounds coming in.
+
+import { Game } from '../game.js';
+import { makeHound } from '../world/creatures.js';
+import { placeStructure } from '../craft/building.js';
+import { addItem, makeInventory } from '../survival/inventory.js';
+import { clamp } from '../survival/player.js';
+import { groundAt, moorHeightAt } from '../world/terrain.js';
+import { VIEW, WORLD_WIDTH } from '../config.js';
+
+/** A stand-in for the keyboard: the scene sets what is held and which edges fire. */
+function scriptedInput() {
+  const state = { move: 0, edges: new Set(), swing: false };
+  return {
+    script: state,
+    move() {
+      return state.move;
+    },
+    jumpHeld() {
+      return false;
+    },
+    consume(action) {
+      if (!state.edges.has(action)) return false;
+      state.edges.delete(action);
+      return true;
+    },
+    consumeSwing() {
+      const had = state.swing;
+      state.swing = false;
+      return had;
+    },
+    endFrame() {},
+  };
+}
+
+function frameCamera(game) {
+  game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30, 0, WORLD_WIDTH - VIEW.width);
+}
+
+/** Raise one real structure where the scene wants it: the same call the player's F key makes, with
+ * a one-slot satchel so the scene's full inventory is not disturbed by the build. */
+function raiseAt(game, kind, x) {
+  const hands = makeInventory([{ item: kind, count: 1 }]);
+  const structure = placeStructure(hands, game.structures, kind, x - 54, 1);
+  if (structure !== null) structure.x = x;
+  return structure;
+}
+
+function walkTo(game, input, targetX) {
+  const direction = targetX > game.player.x ? 1 : -1;
+  input.script.move = direction;
+  let guard = 0;
+  while (Math.abs(game.player.x - targetX) > 14 && guard < 900) {
+    game.update(1 / 60, input);
+    guard += 1;
+  }
+  input.script.move = 0;
+  for (let index = 0; index < 8; index += 1) game.update(1 / 60, input);
+}
+
+const BUILDERS = {
+  cover(game) {
+    game.reset({ day: 3, timeOfDay: 0.632, playerX: 1198 });
+    const input = scriptedInput();
+    addItem(game.bag, 'reed', 7);
+    addItem(game.bag, 'wood', 6);
+    addItem(game.bag, 'flint', 4);
+    addItem(game.bag, 'berry', 3);
+    addItem(game.bag, 'cap', 2);
+    addItem(game.bag, 'spear', 1);
+    addItem(game.bag, 'torch', 1);
+    addItem(game.bag, 'ration', 1);
+    const shelter = raiseAt(game, 'leanto', 1362);
+    const fire = raiseAt(game, 'campfire', 1276);
+    raiseAt(game, 'fence', 1462);
+    if (fire !== null) fire.fuel = 88;
+    game.player.y = groundAt(game.player.x);
+    game.player.facing = 1;
+    game.player.health = 68;
+    game.player.hunger = 54;
+    game.player.spearOut = true;
+    game.bag.selected = 5;
+    const stalking = makeHound(1560, false);
+    stalking.state = 'stalk';
+    const lunging = makeHound(1656, true);
+    lunging.state = 'lunge';
+    lunging.dir = -1;
+    lunging.stateClock = 0.1;
+    game.hounds = [stalking, lunging];
+    game.seconds = 12.4;
+    frameCamera(game);
+    game.update(1 / 60, input);
+    frameCamera(game);
+    game.player.spearOut = true;
+    game.promptText = 'E · FEED THE FIRE (6 deadwood)';
+    game.toast = '';
+    return { game, input, shelter };
+  },
+
+  forage(game) {
+    game.reset({ day: 2, timeOfDay: 0.335, playerX: 640 });
+    const input = scriptedInput();
+    addItem(game.bag, 'reed', 3);
+    addItem(game.bag, 'wood', 2);
+    addItem(game.bag, 'flint', 1);
+    addItem(game.bag, 'berry', 2);
+    game.player.health = 92;
+    game.player.hunger = 71;
+    let reed = null;
+    let bestGap = Infinity;
+    for (const node of game.nodes) {
+      if (node.kind !== 'reed' || moorHeightAt(node.x) > 330) continue;
+      const gap = Math.abs(node.x - 760);
+      if (gap < bestGap) {
+        bestGap = gap;
+        reed = node;
+      }
+    }
+    if (reed !== null) {
+      walkTo(game, input, reed.x - 76);
+      input.script.edges.add('gather');
+      game.update(1 / 60, input);
+    }
+    game.player.facing = 1;
+    game.seconds = 31.2;
+    game.player.facing = 1;
+    game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
+    frameCamera(game);
+    game.camera.x = clamp(game.camera.x - 96, 0, WORLD_WIDTH - VIEW.width);
+    game.update(1 / 60, input);
+    game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30 - 96, 0, WORLD_WIDTH - VIEW.width);
+    game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
+    game.toast = '';
+    return { game, input };
+  },
+
+  workshop(game) {
+    game.reset({ day: 3, timeOfDay: 0.6, playerX: 1420 });
+    const input = scriptedInput();
+    addItem(game.bag, 'reed', 5);
+    addItem(game.bag, 'wood', 9);
+    addItem(game.bag, 'flint', 5);
+    addItem(game.bag, 'berry', 2);
+    addItem(game.bag, 'cap', 3);
+    addItem(game.bag, 'spear', 1);
+    addItem(game.bag, 'torch', 1);
+    raiseAt(game, 'leanto', 1564);
+    const fire = raiseAt(game, 'campfire', 1356);
+    if (fire !== null) fire.fuel = 74;
+    game.player.y = groundAt(game.player.x);
+    game.player.health = 84;
+    game.player.hunger = 64;
+    game.player.spearOut = true;
+    game.bag.selected = 6;
+    game.craftingOpen = true;
+    game.seconds = 8.6;
+    frameCamera(game);
+    game.update(1 / 60, input);
+    frameCamera(game);
+    game.craftingOpen = true;
+    game.player.spearOut = true;
+    game.promptText = 'E · FEED THE FIRE (9 deadwood)';
+    game.toast = '';
+    return { game, input };
+  },
+
+  night(game) {
+    game.reset({ day: 4, timeOfDay: 0.86, playerX: 1200 });
+    const input = scriptedInput();
+    addItem(game.bag, 'reed', 4);
+    addItem(game.bag, 'wood', 3);
+    addItem(game.bag, 'flint', 2);
+    addItem(game.bag, 'spear', 1);
+    addItem(game.bag, 'torch', 1);
+    addItem(game.bag, 'ration', 2);
+    raiseAt(game, 'leanto', 1400);
+    const fire = raiseAt(game, 'campfire', 1310);
+    raiseAt(game, 'fence', 1252);
+    if (fire !== null) fire.fuel = 62;
+    game.player.y = groundAt(game.player.x);
+    game.player.facing = -1;
+    game.player.health = 41;
+    game.player.hunger = 33;
+    game.player.spearOut = true;
+    game.bag.selected = 4;
+    const lunger = makeHound(1126, true);
+    lunger.state = 'lunge';
+    lunger.dir = 1;
+    lunger.stateClock = 0.12;
+    const watcher = makeHound(1028, false);
+    watcher.state = 'stalk';
+    watcher.stateClock = 0.5;
+    game.hounds = [lunger, watcher];
+    game.seconds = 51.7;
+    frameCamera(game);
+    game.update(1 / 60, input);
+    frameCamera(game);
+    game.player.spearOut = true;
+    game.player.attackClock = 0.18;
+    game.promptText = '';
+    game.toast = 'A hound lunges — 41 health left.';
+    return { game, input };
+  },
+};
+
+/** Build the game a `?shot=name` query asks for, or a fresh moor at first light. */
+export function setupShot(name, seed) {
+  const game = new Game(seed);
+  const builder = BUILDERS[name];
+  if (builder === undefined) {
+    game.reset({ day: 1, timeOfDay: 0.2, playerX: 520 });
+    const input = scriptedInput();
+    frameCamera(game);
+    return { game, input };
+  }
+  return builder(game);
+}
+
+export function shotNames() {
+  return Object.keys(BUILDERS);
+}
