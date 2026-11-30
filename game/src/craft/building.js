@@ -5,8 +5,6 @@
 import { groundAt } from '../world/terrain.js';
 import { removeItem } from '../survival/inventory.js';
 
-const FIRE_SECONDS = 104;
-
 /** Structures keep a little apart, so a fire and its shelter read as one camp. */
 export function canPlaceAt(structures, kind, x) {
   if (x < 120 || x > 2480) return false;
@@ -32,6 +30,8 @@ export function placeStructure(bag, structures, kind, playerX, facing) {
 }
 
 /** A campfire burns down; a stake fence stays whole until something breaks it. */
+const FIRE_SECONDS = 104;
+
 export function updateStructures(structures, dt) {  for (const structure of structures) {
     if (structure.kind !== 'campfire') continue;
     if (structure.fuel > 0) structure.fuel = Math.max(0, structure.fuel - dt);

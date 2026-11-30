@@ -3,9 +3,6 @@
 
 import { wrap01 } from './daynight.js';
 
-const SQUALL_START = 0.19;
-const SQUALL_WIDTH = 0.12;
-
 /** How hard it rains: 0 in still air, rising to 1 at the heart of a squall. */
 export function squallAt(day, timeOfDay) {
   // One continuous phase in day units, so a squall never snaps on or off at midnight.
@@ -15,3 +12,7 @@ export function squallAt(day, timeOfDay) {
   const u = into / SQUALL_WIDTH;
   return Math.sin(Math.PI * u) ** 1.2;
 }
+
+// The window the squall keeps, in day units: its start and its width.
+const SQUALL_START = 0.19;
+const SQUALL_WIDTH = 0.12;

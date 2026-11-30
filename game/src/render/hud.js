@@ -7,20 +7,6 @@ import { phaseName, wrap01 } from '../world/daynight.js';
 import { canCraft, costLine, RECIPES } from '../craft/recipes.js';
 import { SLOT_COUNT } from '../survival/inventory.js';
 
-const ICONS = {
-  reed: drawReedIcon,
-  wood: drawWoodIcon,
-  flint: drawFlintIcon,
-  berry: drawBerryIcon,
-  cap: drawCapIcon,
-  spear: drawSpearIcon,
-  torch: drawTorchIcon,
-  ration: drawRationIcon,
-  campfire: drawCampfireIcon,
-  leanto: drawLeanToIcon,
-  fence: drawFenceIcon,
-};
-
 export function createHud(root) {
   const healthFill = root.querySelector('#health-fill');
   const hungerFill = root.querySelector('#hunger-fill');
@@ -401,3 +387,18 @@ function drawUnknownIcon(ctx) {
 export function itemTint(item) {
   return ITEM_KINDS[item]?.tint ?? '#a9a08d';
 }
+
+// Which drawing makes each item's icon in the satchel.
+const ICONS = {
+  reed: drawReedIcon,
+  wood: drawWoodIcon,
+  flint: drawFlintIcon,
+  berry: drawBerryIcon,
+  cap: drawCapIcon,
+  spear: drawSpearIcon,
+  torch: drawTorchIcon,
+  ration: drawRationIcon,
+  campfire: drawCampfireIcon,
+  leanto: drawLeanToIcon,
+  fence: drawFenceIcon,
+};

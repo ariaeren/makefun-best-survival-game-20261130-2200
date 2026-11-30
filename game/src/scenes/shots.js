@@ -11,6 +11,19 @@ import { clamp } from '../survival/player.js';
 import { groundAt, moorHeightAt } from '../world/terrain.js';
 import { VIEW, WORLD_WIDTH } from '../config.js';
 
+/** Build the game a `?shot=name` query asks for, or a fresh moor at first light. */
+export function setupShot(name, seed) {
+  const game = new Game(seed);
+  const builder = BUILDERS[name];
+  if (builder === undefined) {
+    game.reset({ day: 1, timeOfDay: 0.2, playerX: 520 });
+    const input = scriptedInput();
+    frameCamera(game);
+    return { game, input };
+  }
+  return builder(game);
+}
+
 /** A stand-in for the keyboard: the scene sets what is held and which edges fire. */
 function scriptedInput() {
   const state = { move: 0, edges: new Set(), swing: false };
@@ -234,19 +247,6 @@ const BUILDERS = {
     return { game, input };
   },
 };
-
-/** Build the game a `?shot=name` query asks for, or a fresh moor at first light. */
-export function setupShot(name, seed) {
-  const game = new Game(seed);
-  const builder = BUILDERS[name];
-  if (builder === undefined) {
-    game.reset({ day: 1, timeOfDay: 0.2, playerX: 520 });
-    const input = scriptedInput();
-    frameCamera(game);
-    return { game, input };
-  }
-  return builder(game);
-}
 
 export function shotNames() {
   return Object.keys(BUILDERS);

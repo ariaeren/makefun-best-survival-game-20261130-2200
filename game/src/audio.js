@@ -2,30 +2,6 @@
 // taking wood. No files to fetch, nothing to load, and nothing plays until the player touches the
 // page (browsers insist), so a silent first frame is expected.
 
-let audio = null;
-
-function ensureAudio() {
-  if (audio !== null) return audio;
-  const Ctor = window.AudioContext ?? window.webkitAudioContext;
-  if (Ctor === undefined) return null;
-  const context = new Ctor();
-  const master = context.createGain();
-  master.gain.value = 0.18;
-  master.connect(context.destination);
-  audio = { context, master, ready: true };
-  return audio;
-}
-
-function noiseBuffer(context, seconds) {
-  const length = Math.floor(context.sampleRate * seconds);
-  const buffer = context.createBuffer(1, length, context.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let index = 0; index < length; index += 1) {
-    data[index] = (Math.random() * 2 - 1) * (1 - index / length);
-  }
-  return buffer;
-}
-
 /** One of the moor's small sounds: gather, craft, bite, fire, swing, death. */
 export function playSound(kind) {
   const engine = ensureAudio();
@@ -90,3 +66,27 @@ export function playSound(kind) {
     source.start(now);
   }
 }
+
+function ensureAudio() {
+  if (audio !== null) return audio;
+  const Ctor = window.AudioContext ?? window.webkitAudioContext;
+  if (Ctor === undefined) return null;
+  const context = new Ctor();
+  const master = context.createGain();
+  master.gain.value = 0.18;
+  master.connect(context.destination);
+  audio = { context, master, ready: true };
+  return audio;
+}
+
+function noiseBuffer(context, seconds) {
+  const length = Math.floor(context.sampleRate * seconds);
+  const buffer = context.createBuffer(1, length, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let index = 0; index < length; index += 1) {
+    data[index] = (Math.random() * 2 - 1) * (1 - index / length);
+  }
+  return buffer;
+}
+
+let audio = null;

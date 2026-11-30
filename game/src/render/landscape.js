@@ -6,82 +6,6 @@ import { HORIZON, MOOR, VIEW, WATERLINE } from '../config.js';
 import { daylightAt, moonPlace, sunPlace, wrap01 } from '../world/daynight.js';
 import { moorHeightAt, nodeIsBare, seededRandom } from '../world/terrain.js';
 
-const GRASS = buildGrass();
-const PEBBLES = buildPebbles();
-const DEAD_TREES = buildDeadTrees();
-const MOSS_PATCHES = buildMoss();
-const FOREGROUND = buildForeground();
-
-function buildGrass() {
-  const next = seededRandom(7719);
-  const tufts = [];
-  for (let index = 0; index < 900; index += 1) {
-    tufts.push({
-      x: 60 + index * 2.9 + next() * 2.4,
-      lean: -0.5 + next(),
-      height: 7 + next() * 15,
-      dark: next(),
-    });
-  }
-  return tufts;
-}
-
-function buildPebbles() {
-  const next = seededRandom(4211);
-  const pebbles = [];
-  for (let index = 0; index < 260; index += 1) {
-    pebbles.push({ x: next() * 2700, y: next(), r: 1 + next() * 2.2, shade: next() });
-  }
-  return pebbles;
-}
-
-function buildMoss() {
-  const next = seededRandom(3117);
-  const patches = [];
-  for (let index = 0; index < 120; index += 1) {
-    patches.push({
-      x: next() * 2700,
-      depth: 16 + next() * 120,
-      rx: 26 + next() * 86,
-      ry: 5 + next() * 13,
-      tint: next() > 0.62 ? '96, 104, 58' : next() > 0.3 ? '70, 80, 48' : '52, 60, 40',
-      alpha: 0.12 + next() * 0.14,
-    });
-  }
-  return patches;
-}
-
-function buildForeground() {
-  const next = seededRandom(8123);
-  const blades = [];
-  for (let index = 0; index < 420; index += 1) {
-    blades.push({
-      x: -60 + index * 3.4 + next() * 3,
-      height: 16 + next() * 58,
-      lean: -0.55 + next() * 1.1,
-      width: 1.4 + next() * 2.4,
-      alpha: 0.55 + next() * 0.45,
-    });
-  }
-  return blades;
-}
-
-function buildDeadTrees() {
-  const next = seededRandom(991);
-  const trees = [];
-  let x = 60;
-  for (let index = 0; index < 22; index += 1) {
-    trees.push({
-      x,
-      scale: 0.55 + next() * 1.15,
-      lean: -0.34 + next() * 0.68,
-      arms: 1 + Math.floor(next() * 4),
-    });
-    x += 70 + next() * 190;
-  }
-  return trees;
-}
-
 export function drawRidges(ctx, timeOfDay) {
   const light = daylightAt(timeOfDay);
   const layers = [
@@ -621,3 +545,80 @@ export function dim(color, k) {
   const rgb = hexToRgb(color);
   return `rgb(${Math.round(rgb.r * k)}, ${Math.round(rgb.g * k)}, ${Math.round(rgb.b * k)})`;
 }
+
+function buildGrass() {
+  const next = seededRandom(7719);
+  const tufts = [];
+  for (let index = 0; index < 900; index += 1) {
+    tufts.push({
+      x: 60 + index * 2.9 + next() * 2.4,
+      lean: -0.5 + next(),
+      height: 7 + next() * 15,
+      dark: next(),
+    });
+  }
+  return tufts;
+}
+
+function buildPebbles() {
+  const next = seededRandom(4211);
+  const pebbles = [];
+  for (let index = 0; index < 260; index += 1) {
+    pebbles.push({ x: next() * 2700, y: next(), r: 1 + next() * 2.2, shade: next() });
+  }
+  return pebbles;
+}
+
+function buildMoss() {
+  const next = seededRandom(3117);
+  const patches = [];
+  for (let index = 0; index < 120; index += 1) {
+    patches.push({
+      x: next() * 2700,
+      depth: 16 + next() * 120,
+      rx: 26 + next() * 86,
+      ry: 5 + next() * 13,
+      tint: next() > 0.62 ? '96, 104, 58' : next() > 0.3 ? '70, 80, 48' : '52, 60, 40',
+      alpha: 0.12 + next() * 0.14,
+    });
+  }
+  return patches;
+}
+
+function buildForeground() {
+  const next = seededRandom(8123);
+  const blades = [];
+  for (let index = 0; index < 420; index += 1) {
+    blades.push({
+      x: -60 + index * 3.4 + next() * 3,
+      height: 16 + next() * 58,
+      lean: -0.55 + next() * 1.1,
+      width: 1.4 + next() * 2.4,
+      alpha: 0.55 + next() * 0.45,
+    });
+  }
+  return blades;
+}
+
+function buildDeadTrees() {
+  const next = seededRandom(991);
+  const trees = [];
+  let x = 60;
+  for (let index = 0; index < 22; index += 1) {
+    trees.push({
+      x,
+      scale: 0.55 + next() * 1.15,
+      lean: -0.34 + next() * 0.68,
+      arms: 1 + Math.floor(next() * 4),
+    });
+    x += 70 + next() * 190;
+  }
+  return trees;
+}
+
+// The tables the drawing reads, built once from the seeded generator above.
+const GRASS = buildGrass();
+const PEBBLES = buildPebbles();
+const DEAD_TREES = buildDeadTrees();
+const MOSS_PATCHES = buildMoss();
+const FOREGROUND = buildForeground();

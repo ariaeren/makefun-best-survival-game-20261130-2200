@@ -4,8 +4,6 @@
 import { HORIZON, VIEW } from '../config.js';
 import { darknessAt, daylightAt, moonPlace, skyPalette, starField, sunPlace, wrap01 } from '../world/daynight.js';
 
-const STARS = starField(120);
-
 export function drawSky(ctx, timeOfDay, seconds) {
   const t = wrap01(timeOfDay);
   const palette = skyPalette(t);
@@ -25,6 +23,8 @@ export function drawSky(ctx, timeOfDay, seconds) {
   drawClouds(ctx, t, seconds, palette);
   return palette;
 }
+
+const STARS = starField(120);
 
 function drawStars(ctx, t, seconds) {
   const alpha = Math.min(1, Math.max(0, (1 - daylightAt(t) - 0.16) * 2.4));

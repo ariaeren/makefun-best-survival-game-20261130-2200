@@ -5,8 +5,6 @@
 import { HOUND, SURVIVAL } from '../config.js';
 import { groundAt } from './terrain.js';
 
-let houndSerial = 0;
-
 /** One hound at the edge of the moor, ready to stalk. */
 export function makeHound(x, bold) {
   houndSerial += 1;
@@ -139,6 +137,7 @@ export function nearestLitFire(structures, x) {
   return best;
 }
 
+let houndSerial = 0;
 let heronSerial = 0;
 
 /** A moor heron: tall, grey and patient, wading the shallows for eels and small fish. */

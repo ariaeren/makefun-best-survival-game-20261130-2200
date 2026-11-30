@@ -1,5 +1,26 @@
 // Rain: two layers of slanted streaks that read as weather without hiding the moor behind them.
 
+export function drawSquall(ctx, intensity, seconds, height = 480) {
+  if (intensity <= 0.01) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  for (const drop of DROPS) {
+    const fall = (drop.y + seconds * drop.speed) % (height + 80);
+    const y = fall - 40;
+    const drift = seconds * 46 * drop.slant;
+    const x = ((drop.x + drift) % (1420) + 1420) % 1420 - 70;
+    ctx.strokeStyle = `rgba(198, 214, 236, ${(drop.alpha * intensity).toFixed(3)})`;
+    ctx.lineWidth = drop.width;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + drop.len * drop.slant, y + drop.len);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// The streaks themselves, seeded so a squall looks the same in every frame.
 const DROPS = [];
 const rand = (() => {
   let state = 0x9e3779b9;
@@ -22,22 +43,3 @@ for (let index = 0; index < 150; index += 1) {
 }
 
 /** Draw the squall over the finished scene: `intensity` 0..1, `seconds` the world clock. */
-export function drawSquall(ctx, intensity, seconds, height = 480) {
-  if (intensity <= 0.01) return;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.lineCap = 'round';
-  for (const drop of DROPS) {
-    const fall = (drop.y + seconds * drop.speed) % (height + 80);
-    const y = fall - 40;
-    const drift = seconds * 46 * drop.slant;
-    const x = ((drop.x + drift) % (1420) + 1420) % 1420 - 70;
-    ctx.strokeStyle = `rgba(198, 214, 236, ${(drop.alpha * intensity).toFixed(3)})`;
-    ctx.lineWidth = drop.width;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + drop.len * drop.slant, y + drop.len);
-    ctx.stroke();
-  }
-  ctx.restore();
-}

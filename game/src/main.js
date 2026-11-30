@@ -8,6 +8,12 @@ import { setupShot } from './scenes/shots.js';
 import { playSound } from './audio.js';
 import { VIEW } from './config.js';
 
+/** Scale the fixed 1280×480 stage into whatever window holds it, never cropping the frame. */
+function fitStageToWindow() {
+  const scale = Math.min(window.innerWidth / VIEW.width, window.innerHeight / VIEW.height);
+  stage.style.transform = `scale(${scale.toFixed(4)})`;
+}
+
 const stage = document.querySelector('#stage');
 const canvas = document.querySelector('#world');
 const ctx = canvas.getContext('2d');
@@ -16,13 +22,8 @@ const query = new URLSearchParams(location.search);
 const shot = query.get('shot');
 const seed = Number(query.get('seed') ?? '7') || 7;
 
-/** Scale the fixed 1280×480 stage into whatever window holds it, never cropping the frame. */
-function fitStage() {
-  const scale = Math.min(window.innerWidth / VIEW.width, window.innerHeight / VIEW.height);
-  stage.style.transform = `scale(${scale.toFixed(4)})`;
-}
-fitStage();
-window.addEventListener('resize', fitStage);
+fitStageToWindow();
+window.addEventListener('resize', fitStageToWindow);
 
 const input = createInput(window);
 const scene = shot === null ? null : setupShot(shot, seed);
