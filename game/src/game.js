@@ -7,11 +7,13 @@ import { clamp, eatFood, feedBody, makePlayer, restUnderRoof, stepPlayer, strike
 import { addItem, heldItem, itemCount, makeInventory, removeItem } from './survival/inventory.js';
 import { groundAt, harvestNode, nodeKind, regrowNodes, scatterGatheringNodes } from './world/terrain.js';
 import { darknessAt, isNight, phaseName, wrap01 } from './world/daynight.js';
+import { squallAt } from './world/weather.js';
 import { makeHeron, makeHound, nearestLitFire, spawnNightPack, stepHerons, stepHound, strikeHounds } from './world/creatures.js';
 import { canCraft, recipeById } from './craft/recipes.js';
 import { breakFenceOnLunge, feedFire, nearestOfKind, placeStructure, updateStructures } from './craft/building.js';
 import { drawCrows, drawHorizonMist, drawSky } from './render/sky.js';
 import { drawForeground, drawGatheringNodes, drawGround, drawGroundMist, drawRidges, drawRidgeTrees } from './render/landscape.js';
+import { drawSquall } from './render/weather.js';
 import { drawCampfire, drawFence, drawHeron, drawHound, drawHoundNightGlow, drawLeanTo, drawPlayer, drawPlayerNightRim, drawWorldHint } from './render/actors.js';
 
 export class Game {
@@ -40,6 +42,7 @@ export class Game {
     this.seconds = 0;
     this.events = [];
     this.showHint = true;
+    this.squall = squallAt(this.day, this.timeOfDay);
     this.floaters = [];
     this.sparks = [];
     this.flashes = [];
@@ -88,6 +91,7 @@ export class Game {
     const before = this.timeOfDay;
     this.timeOfDay = wrap01(this.timeOfDay + dt / DAY_SECONDS);
     if (this.timeOfDay < before) this.day += 1;
+    this.squall = squallAt(this.day, this.timeOfDay);
 
     const night = isNight(this.timeOfDay);
     if (night) {
@@ -404,6 +408,14 @@ export class Game {
     drawHorizonMist(ctx, t, this.seconds);
     drawRidges(ctx, t);
     drawRidgeTrees(ctx, t);
+    // A squall greys the light: the sky loses a little of its colour before the ground is laid in.
+    if (this.squall > 0.01) {
+      const veil = ctx.createLinearGradient(0, 0, 0, 332);
+      veil.addColorStop(0, `rgba(74, 86, 104, ${(0.09 * this.squall).toFixed(3)})`);
+      veil.addColorStop(1, `rgba(74, 86, 104, ${(0.02 * this.squall).toFixed(3)})`);
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, 0, VIEW.width, 332);
+    }
     drawGround(ctx, this.camera, t, this.seconds, palette);
     drawGatheringNodes(ctx, this.nodes, this.camera, t, this.seconds);
     for (const heron of this.herons) drawHeron(ctx, heron, this.camera, this.seconds);
@@ -440,6 +452,7 @@ export class Game {
       drawPlayerNightRim(ctx, this.player, this.camera, this.seconds, rimSide);
     }
     this.drawEffects(ctx);
+    drawSquall(ctx, this.squall, this.seconds);
     if (this.dead) this.drawEndScreen(ctx);
   }
 
