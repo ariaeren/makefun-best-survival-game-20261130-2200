@@ -12,7 +12,7 @@ import { makeHeron, makeHound, nearestLitFire, spawnNightPack, stepHerons, stepH
 import { canCraft, recipeById } from './craft/recipes.js';
 import { breakFenceOnLunge, feedFire, nearestOfKind, placeStructure, updateStructures } from './craft/building.js';
 import { drawCrows, drawHorizonMist, drawSky } from './render/sky.js';
-import { drawForeground, drawGatheringNodes, drawGround, drawGroundMist, drawRidges, drawRidgeTrees } from './render/landscape.js';
+import { drawDrownedPost, drawForeground, drawGatheringNodes, drawGround, drawGroundMist, drawRidges, drawRidgeTrees } from './render/landscape.js';
 import { drawSquall } from './render/weather.js';
 import { drawCampfire, drawFence, drawHeron, drawHound, drawHoundNightGlow, drawLeanTo, drawPlayer, drawPlayerNightRim, drawWorldHint } from './render/actors.js';
 
@@ -418,6 +418,7 @@ export class Game {
     }
     drawGround(ctx, this.camera, t, this.seconds, palette);
     drawGatheringNodes(ctx, this.nodes, this.camera, t, this.seconds);
+    drawDrownedPost(ctx, this.camera, t, this.seconds);
     for (const heron of this.herons) drawHeron(ctx, heron, this.camera, this.seconds);
 
     const fires = this.structures.filter((structure) => structure.kind === 'campfire');

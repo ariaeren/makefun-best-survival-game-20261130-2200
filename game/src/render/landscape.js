@@ -311,6 +311,92 @@ export function drawForeground(ctx, camera, timeOfDay, seconds) {
   ctx.restore();
 }
 
+/** The drowned lamp post: a landmark in the shallows, the lamplighter who came before.
+ * Fixed in the world, so every scene that walks past the pool sees the same post. */
+const DROWNED_POST_X = 830;
+
+export function drawDrownedPost(ctx, camera, timeOfDay, seconds) {
+  const x = DROWNED_POST_X - camera.x;
+  if (x < -80 || x > VIEW.width + 80) return;
+  const surface = WATERLINE + 4;
+  const light = 0.58 + 0.42 * daylightAt(timeOfDay);
+  const lean = 0.085 + Math.sin(seconds * 0.55) * 0.003;
+  ctx.save();
+  // Its reflection lies broken in the pool below the waterline.
+  ctx.globalAlpha = 0.22 * light;
+  ctx.fillStyle = '#11161c';
+  ctx.beginPath();
+  ctx.moveTo(x - 7, surface);
+  ctx.lineTo(x + 4, surface);
+  ctx.lineTo(x + 1, surface + 30);
+  ctx.lineTo(x - 5, surface + 24);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.translate(x, surface);
+  ctx.rotate(lean);
+  // The tarred post, pale along one weathered edge.
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgba(40, 34, 27, ${(0.78 + 0.22 * light).toFixed(3)})`;
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(0, 2);
+  ctx.lineTo(0, -104);
+  ctx.stroke();
+  ctx.strokeStyle = `rgba(176, 152, 108, ${(0.16 + 0.26 * light).toFixed(3)})`;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(2.4, 0);
+  ctx.lineTo(2.1, -99);
+  ctx.stroke();
+  // The cross-tree and its chain, and the lamp that went out long ago.
+  ctx.strokeStyle = 'rgba(40, 34, 27, 0.9)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-19, -101);
+  ctx.lineTo(19, -105);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(64, 58, 48, 0.85)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(12, -103);
+  ctx.lineTo(12, -88);
+  ctx.stroke();
+  const lampX = 12;
+  const lampY = -88;
+  ctx.fillStyle = '#3a2f26';
+  ctx.beginPath();
+  ctx.moveTo(lampX - 8, lampY);
+  ctx.lineTo(lampX + 8, lampY);
+  ctx.lineTo(lampX + 5, lampY + 17);
+  ctx.lineTo(lampX - 5, lampY + 17);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = `rgba(118, 138, 150, ${(0.2 + 0.28 * light).toFixed(3)})`;
+  ctx.fillRect(lampX - 5.4, lampY + 2, 10.8, 12);
+  ctx.fillStyle = 'rgba(30, 26, 21, 0.9)';
+  ctx.fillRect(lampX - 0.8, lampY, 1.6, 17);
+  ctx.beginPath();
+  ctx.moveTo(lampX - 9, lampY);
+  ctx.lineTo(lampX, lampY - 6);
+  ctx.lineTo(lampX + 9, lampY);
+  ctx.closePath();
+  ctx.fill();
+  // A few reeds leaning at the waterline, so the post belongs to the pool.
+  ctx.strokeStyle = `rgba(150, 136, 88, ${(0.35 + 0.3 * light).toFixed(3)})`;
+  ctx.lineWidth = 1.8;
+  for (let index = 0; index < 4; index += 1) {
+    const base = -10 + index * 6;
+    const sway = Math.sin(seconds * 1.05 + index) * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(base, 6);
+    ctx.quadraticCurveTo(base + sway, -14, base + sway * 1.6 + 4, -30 - index * 3);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** Reed beds, bushes, flint, boughs and mushroom rings: the moor's gather-able things. */
 export function drawGatheringNodes(ctx, nodes, camera, timeOfDay, seconds) {
   const light = daylightAt(timeOfDay);

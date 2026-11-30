@@ -219,10 +219,8 @@ const BUILDERS = {
     lunger.state = 'lunge';
     lunger.dir = 1;
     lunger.stateClock = 0.12;
-    const watcher = makeHound(856, false);
-    watcher.state = 'stalk';
-    watcher.stateClock = 0.5;
-    game.hounds = [lunger, watcher];
+    // One alpha at the spear reads at any size; the rest of the pack stays out in the dark.
+    game.hounds = [lunger];
     game.player.facing = -1;
     game.swing();
     game.player.attackClock = 0.18;
