@@ -7,12 +7,12 @@ import { clamp, eatFood, feedBody, makePlayer, restUnderRoof, stepPlayer, strike
 import { addItem, heldItem, itemCount, makeInventory, removeItem } from './survival/inventory.js';
 import { groundAt, harvestNode, nodeKind, regrowNodes, scatterGatheringNodes } from './world/terrain.js';
 import { darknessAt, isNight, phaseName, wrap01 } from './world/daynight.js';
-import { makeHound, nearestLitFire, spawnNightPack, stepHound, strikeHounds } from './world/creatures.js';
+import { makeHeron, makeHound, nearestLitFire, spawnNightPack, stepHerons, stepHound, strikeHounds } from './world/creatures.js';
 import { canCraft, recipeById } from './craft/recipes.js';
 import { breakFenceOnLunge, feedFire, nearestOfKind, placeStructure, updateStructures } from './craft/building.js';
 import { drawCrows, drawHorizonMist, drawSky } from './render/sky.js';
 import { drawForeground, drawGatheringNodes, drawGround, drawGroundMist, drawRidges, drawRidgeTrees } from './render/landscape.js';
-import { drawCampfire, drawFence, drawHound, drawHoundNightGlow, drawLeanTo, drawPlayer, drawPlayerNightRim, drawWorldHint } from './render/actors.js';
+import { drawCampfire, drawFence, drawHeron, drawHound, drawHoundNightGlow, drawLeanTo, drawPlayer, drawPlayerNightRim, drawWorldHint } from './render/actors.js';
 
 export class Game {
   constructor(seed = 1, options = {}) {
@@ -28,6 +28,7 @@ export class Game {
     this.bag = makeInventory(options.items ?? []);
     this.structures = [];
     this.hounds = [];
+    this.herons = [makeHeron(700 + (this.seed % 5) * 24), makeHeron(986)];
     this.nodes = scatterGatheringNodes(this.seed);
     this.camera = { x: clamp(this.player.x - 470, 0, WORLD_WIDTH - VIEW.width) };
     this.craftingOpen = false;
@@ -38,6 +39,7 @@ export class Game {
     this.promptText = '';
     this.seconds = 0;
     this.events = [];
+    this.showHint = true;
   }
 
   /** One frame of the moor. `input` may be the keyboard adapter or a scene's scripted stand-in. */
@@ -69,6 +71,7 @@ export class Game {
     this.stepTime(step);
     regrowNodes(this.nodes, step);
     updateStructures(this.structures, step);
+    stepHerons(this.herons, this.player, step);
     this.stepHounds(step);
     this.stepCamera(step);
     if (this.player.health <= 0) this.dead = true;
@@ -299,6 +302,7 @@ export class Game {
     drawRidgeTrees(ctx, t);
     drawGround(ctx, this.camera, t, this.seconds, palette);
     drawGatheringNodes(ctx, this.nodes, this.camera, t, this.seconds);
+    for (const heron of this.herons) drawHeron(ctx, heron, this.camera, this.seconds);
 
     const fires = this.structures.filter((structure) => structure.kind === 'campfire');
     for (const structure of this.structures) {
@@ -316,7 +320,7 @@ export class Game {
     drawPlayer(ctx, this.player, this.camera, this.seconds, rimSide);
 
     const node = this.nearestNode();
-    if (node !== null && this.promptText.startsWith('E · GATHER')) {
+    if (node !== null && this.showHint && this.promptText.startsWith('E · GATHER')) {
       drawWorldHint(ctx, node.x, node.y, `E · ${nodeKind(node.kind).label.toUpperCase()}`,  this.camera, 0.85 * light + 0.15);
     }
 

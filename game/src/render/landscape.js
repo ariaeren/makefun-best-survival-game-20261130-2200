@@ -331,23 +331,34 @@ export function drawGatheringNodes(ctx, nodes, camera, timeOfDay, seconds) {
 }
 
 function drawReedBed(ctx, node, bare, seconds, light) {
-  const count = bare ? 3 : 4 + Math.round(node.scale * 3);
+  const count = bare ? 3 : 5 + Math.round(node.scale * 3);
   const sway = Math.sin(seconds * 1.1 + node.sway) * 3;
   ctx.lineCap = 'round';
   for (let index = 0; index < count; index += 1) {
-    const offset = (index - count / 2) * 7;
-    const height = (26 + index * 6) * node.scale * (bare ? 0.5 : 1);
+    const offset = (index - count / 2) * 7.4;
+    const height = (30 + index * 5.6) * node.scale * (bare ? 0.52 : 1);
     const lean = sway + offset * 0.5;
-    ctx.strokeStyle = `rgba(154, 140, 88, ${0.55 + light * 0.35})`;
-    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = `rgba(166, 150, 94, ${0.6 + light * 0.34})`;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(offset, 0);
     ctx.quadraticCurveTo(offset + lean * 0.4, -height * 0.65, offset + lean, -height);
     ctx.stroke();
+    // A short blade flicking out of the base, so the bed reads as a clump and not a comb.
+    ctx.strokeStyle = `rgba(138, 126, 76, ${0.5 + light * 0.3})`;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(offset, -2);
+    ctx.quadraticCurveTo(offset + lean * 0.8 - 5, -height * 0.3, offset + lean * 1.2 - 11, -height * 0.44);
+    ctx.stroke();
     if (!bare && index % 2 === 0) {
-      ctx.fillStyle = 'rgba(120, 82, 44, 0.9)';
+      ctx.fillStyle = 'rgba(148, 100, 56, 0.92)';
       ctx.beginPath();
-      ctx.ellipse(offset + lean, -height - 1, 2.6, 6, lean * 0.02, 0, Math.PI * 2);
+      ctx.ellipse(offset + lean, -height - 1.5, 3.1, 7.2, lean * 0.02, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(196, 150, 94, 0.5)';
+      ctx.beginPath();
+      ctx.ellipse(offset + lean - 0.6, -height - 3.4, 1.3, 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
     }
   }

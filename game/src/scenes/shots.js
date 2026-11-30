@@ -49,6 +49,18 @@ function raiseAt(game, kind, x) {
   return structure;
 }
 
+/** Set where the scene's herons wade, so a crop never cuts one in half or sets one on the player. */
+function placeHerons(game, xs) {
+  game.herons.forEach((heron, index) => {
+    if (xs[index] === undefined) return;
+    heron.x = xs[index];
+    heron.state = 'wade';
+    heron.wing = 0;
+    heron.stateClock = 1.1 + index * 1.6;
+    heron.y = groundAt(heron.x);
+  });
+}
+
 function walkTo(game, input, targetX) {
   const direction = targetX > game.player.x ? 1 : -1;
   input.script.move = direction;
@@ -90,6 +102,7 @@ const BUILDERS = {
     lunging.dir = -1;
     lunging.stateClock = 0.1;
     game.hounds = [stalking, lunging];
+    placeHerons(game, [900, 1012]);
     game.seconds = 12.4;
     frameCamera(game);
     game.update(1 / 60, input);
@@ -122,6 +135,8 @@ const BUILDERS = {
     if (reed !== null) {
       walkTo(game, input, reed.x + 50);
     }
+    placeHerons(game, [1000, 1100]);
+    game.showHint = false;
     game.player.facing = 1;
     game.seconds = 31.2;
     game.player.facing = -1;
@@ -153,6 +168,7 @@ const BUILDERS = {
     game.player.spearOut = true;
     game.bag.selected = 6;
     game.craftingOpen = true;
+    placeHerons(game, [1160, 1252]);
     game.seconds = 8.6;
     frameCamera(game);
     game.update(1 / 60, input);
@@ -191,6 +207,7 @@ const BUILDERS = {
     watcher.state = 'stalk';
     watcher.stateClock = 0.5;
     game.hounds = [lunger, watcher];
+    placeHerons(game, [-260, 3010]);
     game.seconds = 51.7;
     frameCamera(game);
     game.update(1 / 60, input);

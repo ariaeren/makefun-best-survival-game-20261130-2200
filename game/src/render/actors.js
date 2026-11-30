@@ -21,7 +21,7 @@ export function drawPlayer(ctx, player, camera, seconds, rimSide = 0) {
   ctx.globalAlpha = 1;
 
   ctx.translate(x, y - bob);
-  ctx.scale(facing * 1.26, 1.26);
+  ctx.scale(facing * 1.4, 1.4);
 
   // Legs: two dark strokes, the stride broken by the walk clock.
   ctx.strokeStyle = '#2a2b25';
@@ -163,6 +163,129 @@ export function drawPlayer(ctx, player, camera, seconds, rimSide = 0) {
   ctx.restore();
 }
 
+/** A moor heron: long legs, a folded grey body, an S of neck, and a spear of a beak. */
+export function drawHeron(ctx, heron, camera, seconds) {
+  const x = heron.x - camera.x;
+  if (x < -120 || x > 1420) return;
+  const y = heron.y;
+  const scale = 1.3;
+  const bob = Math.sin(seconds * 1.4 + heron.bob) * 0.8;
+  const inWater = y >= 334;
+  const flight = heron.wing;
+
+  ctx.save();
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 1, 13, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.translate(x, y + bob);
+  ctx.scale(heron.dir * scale, scale);
+
+  // Legs: two thin stilts, one lifted when it wades.
+  const stepLift = Math.max(0, Math.sin(seconds * 0.9 + heron.bob)) * (flight > 0.2 ? 8 : 2.4);
+  ctx.strokeStyle = '#3f4750';
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-2, -16);
+  ctx.lineTo(-3, -2);
+  ctx.moveTo(3, -16);
+  ctx.lineTo(4, -2 - stepLift);
+  ctx.stroke();
+  if (inWater && flight < 0.3) {
+    ctx.strokeStyle = 'rgba(210, 228, 236, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 13 + Math.sin(seconds * 1.2 + heron.bob) * 2, 2.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Tail feathers and the folded body.
+  ctx.fillStyle = '#5a6670';
+  ctx.beginPath();
+  ctx.moveTo(-11, -16);
+  ctx.lineTo(-17, -20);
+  ctx.lineTo(-13, -13);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#6d7a83';
+  ctx.beginPath();
+  ctx.ellipse(0, -19, 12, 6.4, -0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#4b5660';
+  ctx.beginPath();
+  ctx.ellipse(-2, -17.4, 9.4, 4.6, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(198, 210, 216, 0.4)';
+  ctx.lineWidth = 0.9;
+  for (let index = 0; index < 4; index += 1) {
+    ctx.beginPath();
+    ctx.moveTo(-8 + index * 4, -16.4);
+    ctx.lineTo(-4 + index * 4, -21);
+    ctx.stroke();
+  }
+
+  // Wings: folded at rest, raised in a wide V when it lifts off.
+  if (flight > 0.05) {
+    ctx.strokeStyle = '#7d8a92';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(-2, -22);
+    ctx.quadraticCurveTo(-10 * flight, -34 - flight * 12, -22 - flight * 8, -30 - flight * 16);
+    ctx.moveTo(2, -22);
+    ctx.quadraticCurveTo(10 * flight, -34 - flight * 12, 20 + flight * 8, -28 - flight * 16);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(214, 224, 230, 0.5)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-14, -30 - flight * 14);
+    ctx.lineTo(-22 - flight * 8, -30 - flight * 16);
+    ctx.moveTo(14, -30 - flight * 14);
+    ctx.lineTo(20 + flight * 8, -28 - flight * 16);
+    ctx.stroke();
+  }
+
+  // The S of the neck and the head, with a dark eye and a long beak.
+  ctx.strokeStyle = '#8a969c';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(5, -22);
+  ctx.quadraticCurveTo(12, -28, 9, -34);
+  ctx.quadraticCurveTo(7, -39, 13, -40);
+  ctx.stroke();
+  ctx.fillStyle = '#95a1a7';
+  ctx.beginPath();
+  ctx.ellipse(14, -40.4, 4.2, 3.2, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#c9b183';
+  ctx.beginPath();
+  ctx.moveTo(17, -41.4);
+  ctx.lineTo(29, -39.4);
+  ctx.lineTo(17.4, -38.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#1a2026';
+  ctx.beginPath();
+  ctx.arc(14.4, -41.4, 0.9, 0, Math.PI * 2);
+  ctx.fill();
+  // A pale throat and a crest, so it reads as a bird and not a stick.
+  ctx.strokeStyle = 'rgba(226, 232, 234, 0.55)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(11, -37);
+  ctx.lineTo(15, -34);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(40, 46, 52, 0.8)';
+  ctx.beginPath();
+  ctx.moveTo(12, -43);
+  ctx.lineTo(9, -46);
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** Hounds: low, long and wrong-jointed, with a ridge of spines and two coals for eyes. */
 export function drawHound(ctx, hound, camera, seconds, night = false) {
   const x = hound.x - camera.x;
@@ -182,12 +305,12 @@ export function drawHound(ctx, hound, camera, seconds, night = false) {
   ctx.globalAlpha = 1;
 
   ctx.translate(x, y);
-  ctx.scale(facing * 1.44, 1.44);
+  ctx.scale(facing * 1.58, 1.58);
   if (hound.dead) ctx.rotate(0.16);
 
   const bodyY = hound.dead ? -4 : -22 - crouch;
-  const coat = hurt ? '#6e3c2e' : night ? '#262c38' : hound.bold ? '#22242c' : '#1c2028';
-  const rim = hurt ? 'rgba(240, 170, 130, 0.6)' : night ? 'rgba(196, 212, 240, 0.48)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
+  const coat = hurt ? '#6e3c2e' : night ? '#1a1f2a' : hound.bold ? '#22242c' : '#1c2028';
+  const rim = hurt ? 'rgba(240, 170, 130, 0.6)' : night ? 'rgba(176, 198, 234, 0.44)' : hound.bold ? 'rgba(212, 202, 232, 0.72)' : 'rgba(160, 178, 210, 0.5)';
 
   // Tail: a thin kinked cord held out straight when it runs.
   ctx.strokeStyle = coat;
@@ -325,7 +448,7 @@ export function drawHoundNightGlow(ctx, hound, camera, seconds, fireX) {
   const x = hound.x - camera.x;
   if (x < -160 || x > 1460 || hound.dead) return;
   const y = hound.y;
-  const s = 1.44;
+  const s = 1.58;
   const facing = hound.dir;
   const crouch = hound.state === 'lunge' ? 6 : hound.state === 'recoil' ? 3 : 0;
   const eyeX = x + facing * 44;
@@ -335,26 +458,26 @@ export function drawHoundNightGlow(ctx, hound, camera, seconds, fireX) {
   if (fireX !== null && Math.abs(fireX - hound.x) < 400) {
     // A pool of warm air around the animal: it is standing at the edge of the light.
     ctx.globalCompositeOperation = 'lighter';
-    const heat = ctx.createRadialGradient(x, y - 26, 3, x, y - 26, 62);
-    heat.addColorStop(0, 'rgba(255, 152, 70, 0.2)');
+    const heat = ctx.createRadialGradient(x + facing * 16, y - 24, 3, x + facing * 16, y - 24, 56);
+    heat.addColorStop(0, 'rgba(255, 150, 66, 0.2)');
     heat.addColorStop(1, 'rgba(255, 130, 50, 0)');
     ctx.fillStyle = heat;
     ctx.beginPath();
-    ctx.arc(x, y - 26, 62, 0, Math.PI * 2);
+    ctx.arc(x + facing * 16, y - 24, 56, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalCompositeOperation = 'lighter';
-  const halo = ctx.createRadialGradient(eyeX, eyeY, 1, eyeX, eyeY, 22);
-  halo.addColorStop(0, 'rgba(255, 158, 72, 0.42)');
+  const halo = ctx.createRadialGradient(eyeX, eyeY, 1, eyeX, eyeY, 16);
+  halo.addColorStop(0, 'rgba(255, 152, 66, 0.34)');
   halo.addColorStop(1, 'rgba(255, 120, 44, 0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(eyeX, eyeY, 22, 0, Math.PI * 2);
+  ctx.arc(eyeX, eyeY, 16, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = hound.bold ? '#fff0c8' : '#ffb066';
+  ctx.fillStyle = hound.bold ? '#ffeec2' : '#ffc07a';
   ctx.beginPath();
-  ctx.arc(eyeX - facing * 2.4, eyeY, 2.1, 0, Math.PI * 2);
-  ctx.arc(eyeX + facing * 2.4, eyeY - 0.6, 1.7, 0, Math.PI * 2);
+  ctx.arc(eyeX - facing * 2.4, eyeY, 1.9, 0, Math.PI * 2);
+  ctx.arc(eyeX + facing * 2.4, eyeY - 0.6, 1.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -394,7 +517,7 @@ export function drawCampfire(ctx, structure, camera, seconds, lit) {
   ctx.ellipse(0, 1, 30, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#5a615f';
+  ctx.fillStyle = '#454d4b';
   for (let index = 0; index < 8; index += 1) {
     const angle = (index / 8) * Math.PI * 2;
     ctx.beginPath();
@@ -451,9 +574,39 @@ export function drawCampfire(ctx, structure, camera, seconds, lit) {
     ctx.arc(0, -16, 150, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+    // Smoke: a soft column that leans away on the same wind the reeds feel. Broad, faint puffs
+    // rather than coins, so it never reads as a string of bubbles over the fire.
+    for (let index = 0; index < 4; index += 1) {
+      const t = ((seconds * 0.085 + index * 0.25) % 1);
+      const sx = Math.sin(seconds * 0.4 + index * 1.9) * (4 + t * 22) + t * 26;
+      const sy = -26 - t * 120;
+      const radius = 15 + t * 30;
+      const plume = ctx.createRadialGradient(sx, sy, 1, sx, sy, radius);
+      plume.addColorStop(0, `rgba(86, 88, 94, ${(0.075 * (1 - t)).toFixed(3)})`);
+      plume.addColorStop(0.6, `rgba(80, 84, 92, ${(0.05 * (1 - t)).toFixed(3)})`);
+      plume.addColorStop(1, 'rgba(76, 80, 90, 0)');
+      ctx.fillStyle = plume;
+      ctx.beginPath();
+      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
     drawFlame(ctx, 0, -6, 25, seconds, 1.5);
     drawFlame(ctx, -7, -5, 14, seconds + 1.7, 1.0);
     drawFlame(ctx, 8, -5, 12, seconds + 3.1, 0.9);
+    // Embers: sparks that climb off the logs and die before the roof line.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let index = 0; index < 11; index += 1) {
+      const t = ((seconds * 0.34 + index * 0.137) % 1);
+      const ex = Math.sin(index * 2.3 + seconds * 1.1) * (5 + t * 26);
+      const ey = -18 - t * 92;
+      const heat = (1 - t) * (0.45 + 0.35 * Math.sin(index * 1.7 + seconds * 3));
+      ctx.fillStyle = `rgba(255, ${150 + Math.round(70 * (1 - t))}, 96, ${Math.max(0, heat).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(ex, ey, 0.9 + (1 - t) * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
     // A billy can on a green stick, hung over the flames.
     ctx.strokeStyle = '#6b5230';
     ctx.lineWidth = 2.4;
@@ -734,11 +887,11 @@ export function drawWorldHint(ctx, x, y, text, camera, alpha) {
   ctx.strokeStyle = 'rgba(216, 199, 154, 0.4)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.roundRect(left, y - 30, width, 18, 4);
+  ctx.roundRect(left, y - 96, width, 18, 4);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#e8dcbc';
   ctx.textAlign = 'center';
-  ctx.fillText(text, x - camera.x, y - 17);
+  ctx.fillText(text, x - camera.x, y - 83);
   ctx.restore();
 }

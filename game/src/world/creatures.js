@@ -137,3 +137,47 @@ export function nearestLitFire(structures, x) {
   }
   return best;
 }
+
+let heronSerial = 0;
+
+/** A moor heron: tall, grey and patient, wading the shallows for eels and small fish. */
+export function makeHeron(x) {
+  heronSerial += 1;
+  return {
+    id: heronSerial,
+    x,
+    y: groundAt(x),
+    dir: heronSerial % 2 === 0 ? -1 : 1,
+    state: 'wade',
+    stateClock: heronSerial * 1.3,
+    bob: heronSerial * 1.7,
+    wing: 0,
+  };
+}
+
+/** Herons keep their distance: they lift off when a walker comes close, and settle again later. */
+export function stepHerons(herons, player, dt) {
+  for (const heron of herons) {
+    heron.stateClock += dt;
+    const gap = Math.abs(heron.x - player.x);
+    if (heron.state !== 'flee' && gap < 158) {
+      heron.state = 'flee';
+      heron.dir = heron.x === player.x ? 1 : Math.sign(heron.x - player.x);
+      heron.stateClock = 0;
+    }
+    if (heron.state === 'flee') {
+      heron.x += heron.dir * 96 * dt;
+      heron.wing = Math.min(1, heron.wing + dt * 2.6);
+      if (heron.stateClock > 3.4 && gap > 300) {
+        heron.state = 'wade';
+        heron.stateClock = 0;
+      }
+    } else {
+      heron.wing = Math.max(0, heron.wing - dt * 1.4);
+      // A slow wade along the shallows, a step or two a second.
+      heron.x += Math.sin(heron.stateClock * 0.4 + heron.bob) * 2.4 * dt;
+    }
+    heron.x = Math.max(80, Math.min(2520, heron.x));
+    heron.y = groundAt(heron.x);
+  }
+}
