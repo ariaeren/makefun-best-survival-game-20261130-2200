@@ -23,6 +23,8 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); }
   #health-fill { background: linear-gradient(180deg, #e0705a, #a8362f); }
   #hunger-fill { background: linear-gradient(180deg, #cfca72, #7d8b39); }
+  #fire-fill { background: linear-gradient(180deg, #ffc06a, #b3541c); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 9px rgba(255,150,60,0.35); }
+  #fire-vital[hidden] { display: none; }
   .vital-value { width: 32px; text-align: right; font-size: 15px; letter-spacing: 0.4px; font-weight: 700;
     color: #f0e6cc; font-variant-numeric: tabular-nums; }
   #day-clock { position: absolute; right: 18px; top: 14px; width: 202px; padding: 9px 14px 12px; border-radius: 9px; text-align: center; }

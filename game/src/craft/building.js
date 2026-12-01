@@ -32,6 +32,11 @@ export function placeStructure(bag, structures, kind, playerX, facing) {
 /** A campfire burns down; a stake fence stays whole until something breaks it. */
 const FIRE_SECONDS = 104;
 
+/** What a campfire has left of its burn, 0 to 1: the fuel the FIRE bar spends. */
+export function fireLevel(structure) {
+  return Math.max(0, Math.min(1, structure.fuel / FIRE_SECONDS));
+}
+
 export function updateStructures(structures, dt) {  for (const structure of structures) {
     if (structure.kind !== 'campfire') continue;
     if (structure.fuel > 0) structure.fuel = Math.max(0, structure.fuel - dt);

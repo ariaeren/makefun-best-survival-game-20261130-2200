@@ -10,7 +10,7 @@ import { darknessAt, isNight, phaseName, wrap01 } from './world/daynight.js';
 import { squallAt } from './world/weather.js';
 import { makeHeron, makeHound, nearestLitFire, spawnNightPack, stepHerons, stepHound, strikeHounds } from './world/creatures.js';
 import { canCraft, recipeById } from './craft/recipes.js';
-import { breakFenceOnLunge, feedFire, nearestOfKind, placeStructure, updateStructures } from './craft/building.js';
+import { breakFenceOnLunge, feedFire, fireLevel, nearestOfKind, placeStructure, updateStructures } from './craft/building.js';
 import { drawCrows, drawHorizonMist, drawSky } from './render/sky.js';
 import { drawDrownedPost, drawForeground, drawGatheringNodes, drawGround, drawGroundMist, drawRidges, drawRidgeTrees } from './render/landscape.js';
 import { drawSquall } from './render/weather.js';
@@ -386,12 +386,14 @@ export class Game {
   /** Everything the HUD needs, in one object. */
   hudState() {
     const threatNear = this.hounds.some((hound) => !hound.dead && Math.abs(hound.x - this.player.x) < 540);
+    const fire = nearestOfKind(this.structures, 'campfire', this.player.x);
     return {
       player: this.player,
       bag: this.bag,
       timeOfDay: this.timeOfDay,
       day: this.day,
       threatNear,
+      fireLevel: fire === null ? null : fireLevel(fire),
       promptText: this.promptText,
       craftingOpen: this.craftingOpen,
       toastText: this.toast,

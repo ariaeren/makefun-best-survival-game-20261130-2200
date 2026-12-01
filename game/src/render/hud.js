@@ -1,6 +1,7 @@
-// The HUD: two readouts that are the body's truth, a dial for the sun and moon, the satchel's
-// eight slots with hand-drawn icons, and the workshop's recipe list. DOM on top of the canvas so
-// the numbers stay crisp at any window size, in the same earth-and-lamp colours as the moor.
+// The HUD: three readouts (the body's health and hunger, and the campfire's remaining burn), a dial
+// for the sun and moon, the satchel's eight slots with hand-drawn icons, and the workshop's recipe
+// list. DOM on top of the canvas so the numbers stay crisp at any window size, in the same
+// earth-and-lamp colours as the moor.
 
 import { ITEM_KINDS } from '../config.js';
 import { phaseName, wrap01 } from '../world/daynight.js';
@@ -12,6 +13,9 @@ export function createHud(root) {
   const hungerFill = root.querySelector('#hunger-fill');
   const healthValue = root.querySelector('#health-value');
   const hungerValue = root.querySelector('#hunger-value');
+  const fireRow = root.querySelector('#fire-vital');
+  const fireFill = root.querySelector('#fire-fill');
+  const fireValue = root.querySelector('#fire-value');
   const clockLabel = root.querySelector('#clock-label');
   const sunMark = root.querySelector('#sun-mark');
   const moonMark = root.querySelector('#moon-mark');
@@ -53,11 +57,20 @@ export function createHud(root) {
 
   /** Push the game's state into the DOM: bars, dial, slots, recipes and the two hint lines. */
   function sync(state) {
-    const { player, bag, timeOfDay, day, threatNear, promptText, craftingOpen, dt } = state;
+    const { player, bag, timeOfDay, day, threatNear, fireLevel, promptText, craftingOpen, dt } = state;
     healthFill.style.width = `${Math.max(0, Math.min(100, player.health))}%`;
     hungerFill.style.width = `${Math.max(0, Math.min(100, player.hunger))}%`;
     healthValue.textContent = String(Math.round(player.health));
     hungerValue.textContent = String(Math.round(player.hunger));
+    // The fire's own bar: only a fire you have a fire to keep. Hidden until one stands.
+    if (typeof fireLevel === 'number') {
+      const burn = Math.round(Math.max(0, Math.min(1, fireLevel)) * 100);
+      fireRow.hidden = false;
+      fireFill.style.width = `${burn}%`;
+      fireValue.textContent = String(burn);
+    } else {
+      fireRow.hidden = true;
+    }
 
     const t = wrap01(timeOfDay);
     const span = 132;
