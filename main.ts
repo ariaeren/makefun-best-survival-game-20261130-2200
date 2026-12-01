@@ -7,7 +7,7 @@
 // directory happens to be listed in: the sources are copied as they are and the dossier is built
 // by the library's canonical writer. MAKEFUN_OUTPUT_DIR stands in for /output locally.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -25,6 +25,12 @@ const caps: DossierCaps = {
 };
 
 mkdirSync(outputDir, { recursive: true });
+// A run starts from an empty game/, screenshots/ and dossier.json, so a file a past run wrote can
+// never survive into this one: two runs of the same commit write the same bytes, and a refused
+// build leaves no dossier behind to be handed in by mistake.
+rmSync(join(outputDir, 'game'), { recursive: true, force: true });
+rmSync(join(outputDir, 'screenshots'), { recursive: true, force: true });
+rmSync(join(outputDir, 'dossier.json'), { force: true });
 copyTree(join(entryDir, 'game'), join(outputDir, 'game'));
 mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
 copyTree(join(entryDir, 'screenshots'), join(outputDir, 'screenshots'));
