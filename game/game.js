@@ -16,6 +16,9 @@ import { drawDrownedPost, drawForeground, drawGatheringNodes, drawGround, drawGr
 import { drawSquall } from './render/weather.js';
 import { drawCampfire, drawFence, drawHeron, drawHound, drawHoundNightGlow, drawLeanTo, drawPlayer, drawPlayerNightRim, drawWorldHint } from './render/actors.js';
 
+/** The one line the moor says before the player has done anything: the night, and what it costs. */
+const OPENING = 'Night falls in three minutes — cut reeds, raise a shelter, keep a fire.';
+
 export class Game {
   constructor(seed = 1, options = {}) {
     this.seed = seed;
@@ -34,7 +37,8 @@ export class Game {
     this.nodes = scatterGatheringNodes(this.seed);
     this.camera = { x: clamp(this.player.x - 470, 0, WORLD_WIDTH - VIEW.width) };
     this.craftingOpen = false;
-    this.toast = '';
+    // A fresh run opens with the goal on screen; scenes and restarts bring their own line.
+    this.toast = options.toast ?? (options.day === undefined && options.timeOfDay === undefined ? OPENING : '');
     this.dead = false;
     this.houndClock = 0;
     this.hintFor = null;

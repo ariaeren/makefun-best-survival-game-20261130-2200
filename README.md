@@ -18,7 +18,8 @@ A day is under three minutes (`DAY_SECONDS` is 168), and the dial in the HUD's t
 walks it — `FIRST LIGHT`, `DAWN`, `MORNING`, `HIGH DAY`, `GOLDEN HOUR`, `DUSK`, `NIGHTFALL`,
 `DEEP NIGHT`, `BEFORE DAWN` — with the day number beside it.
 
-Three bars carry the survival: **health**, **hunger** and **fire**. Reeds, deadwood, flint, berries
+Three bars carry the survival: **health**, **hunger**, and **fire** — that last one appears the
+moment a campfire stands. Reeds, deadwood, flint, berries
 and mushrooms fill the eight-slot satchel; the workshop (`C`) turns them into a spear, rations, a
 torch, a stake fence and a lean-to; `F` raises what the satchel holds, `E` feeds the campfire from
 the deadwood you are carrying.
