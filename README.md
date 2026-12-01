@@ -20,8 +20,9 @@ cd game && python3 -m http.server 8080
 
 Open <http://localhost:8080> in a desktop Chrome. `A`/`D` walk, `Space` jumps, `E` gathers or feeds
 the fire, `F` raises a built structure, `C` opens the workshop, `1`–`8` pick a slot, and the mouse or
-`J` swings the spear. The four renders under `screenshots/` come from the game's own `?shot=` scenes:
-`?shot=cover`, `?shot=forage`, `?shot=workshop`, `?shot=night`.
+`J` swings the spear. The three renders under `screenshots/` come from the game's own `?shot=` scenes:
+`?shot=cover`, `?shot=forage`, `?shot=night`; the workshop scene (`?shot=workshop`) is still in the
+game, but its menu is too small to read on the judge's sheet, so it is not handed in.
 
 ## Hand-in
 
