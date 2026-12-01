@@ -12,6 +12,24 @@ lean-to, keep the campfire fed, and hold the night against the gloam hounds that
 Everything is plain static files under `game/` — one `index.html`, ES modules, canvas and DOM, no
 network request, no build step, no library.
 
+## The loop
+
+A day is under three minutes (`DAY_SECONDS` is 168), and the dial in the HUD's top-right corner
+walks it — `FIRST LIGHT`, `DAWN`, `MORNING`, `HIGH DAY`, `GOLDEN HOUR`, `DUSK`, `NIGHTFALL`,
+`DEEP NIGHT`, `BEFORE DAWN` — with the day number beside it.
+
+Three bars carry the survival: **health**, **hunger** and **fire**. Reeds, deadwood, flint, berries
+and mushrooms fill the eight-slot satchel; the workshop (`C`) turns them into a spear, rations, a
+torch, a stake fence and a lean-to; `F` raises what the satchel holds, `E` feeds the campfire from
+the deadwood you are carrying.
+
+Night is the whole game. At `NIGHTFALL` the gloam hounds come out of the mist — two of them, and a
+third once the dark is deepest — and they shy away from a burning campfire and from a raised torch,
+so the fire is the fence you sleep behind. Let the fuel run out and the pack closes in, and the
+spear is the only answer left. Lose your last health and the end screen offers `R`: you rise at
+dawn of the same day with an empty satchel and no camp, so a bad night costs you the night's work
+while the calendar keeps counting.
+
 ## Play
 
 ```sh
