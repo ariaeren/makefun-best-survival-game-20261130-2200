@@ -216,7 +216,7 @@ export class Game {
 
   /** A gather reads at once: the haul lifts off the plant on a few pale motes. */
   spawnPickupFx(x, y, text) {
-    this.floaters.push({ x, y: y - 50, text, clock: 0, life: 1.2, color: '#ffecc0', size: 18, rise: 34 });
+    this.floaters.push({ x, y: y - 50, text, clock: 0, life: 1.2, color: '#ffecc0', size: 20, rise: 34 });
     for (let index = 0; index < 7; index += 1) {
       const spread = index / 6 - 0.5;
       this.sparks.push({
@@ -263,7 +263,7 @@ export class Game {
       clock: 0,
       life: 0.95,
       color: '#ffe0b0',
-      size: 19,
+      size: 21,
       rise: 30,
     });
     this.flashes.push({ x: hound.x + dir * 16, y: hound.y - 38, clock: 0, life: 0.24 });
@@ -300,8 +300,11 @@ export class Game {
       const y = floater.y - floater.clock * (floater.rise ?? 26);
       ctx.globalAlpha = Math.max(0, 1 - t * t);
       ctx.font = `700 ${floater.size ?? 15}px "Liberation Sans", sans-serif`;
-      ctx.fillStyle = 'rgba(8, 9, 7, 0.72)';
-      ctx.fillText(floater.text, x + 1, y + 1);
+      // A dark halo first: the haul and the hit still read over a pale noon sky or a lit fire.
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(8, 9, 7, 0.78)';
+      ctx.lineWidth = Math.max(2.2, (floater.size ?? 15) * 0.2);
+      ctx.strokeText(floater.text, x, y);
       ctx.fillStyle = floater.color;
       ctx.fillText(floater.text, x, y);
     }
