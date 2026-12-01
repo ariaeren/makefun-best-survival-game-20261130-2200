@@ -181,8 +181,13 @@ export class Game {
     const node = this.nearestNode();
     if (node !== null) return `E · GATHER ${nodeKind(node.kind).label.toUpperCase()}`;
     const held = heldItem(this.bag);
-    if (held !== null && ['campfire', 'leanto', 'fence'].includes(held.item)) {
-      return `F · RAISE ${held.item === 'leanto' ? 'LEAN-TO' : held.item.toUpperCase()}`;
+    const buildable = ['campfire', 'leanto', 'fence'];
+    // Raising now looks through the satchel, so the prompt names a build that F can really raise.
+    const build = held !== null && buildable.includes(held.item)
+      ? held.item
+      : this.bag.slots.find((slot) => slot !== null && buildable.includes(slot.item))?.item;
+    if (build !== undefined) {
+      return `F · RAISE ${build === 'leanto' ? 'LEAN-TO' : build.toUpperCase()}`;
     }
     return '';
   }
