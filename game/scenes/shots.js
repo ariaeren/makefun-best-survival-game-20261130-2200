@@ -129,6 +129,10 @@ const BUILDERS = {
   forage(game) {
     game.reset({ day: 2, timeOfDay: 0.335, playerX: 640 });
     const input = scriptedInput();
+    // A fire still burning somewhere back along the moor: the HUD reads the same three vitals in
+    // every render, and the frame itself stays the wide, empty morning it is meant to be.
+    const backfire = raiseAt(game, 'campfire', 400);
+    if (backfire !== null) backfire.fuel = 74;
     addItem(game.bag, 'reed', 3);
     addItem(game.bag, 'wood', 2);
     addItem(game.bag, 'flint', 1);
