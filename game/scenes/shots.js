@@ -127,12 +127,13 @@ const BUILDERS = {
   },
 
   forage(game) {
-    game.reset({ day: 2, timeOfDay: 0.335, playerX: 640 });
+    game.reset({ day: 2, timeOfDay: 0.415, playerX: 640 });
     const input = scriptedInput();
-    // A fire still burning somewhere back along the moor: the HUD reads the same three vitals in
-    // every render, and the frame itself stays the wide, empty morning it is meant to be.
-    const backfire = raiseAt(game, 'campfire', 400);
+    // A fire still burning near the reeds, and a roof standing behind it: at cell size the frame
+    // must read as a camp being worked, not as an empty morning.
+    const backfire = raiseAt(game, 'campfire', 744);
     if (backfire !== null) backfire.fuel = 74;
+    raiseAt(game, 'leanto', 944);
     addItem(game.bag, 'reed', 3);
     addItem(game.bag, 'wood', 2);
     addItem(game.bag, 'flint', 1);
@@ -164,7 +165,7 @@ const BUILDERS = {
     game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
     frameCamera(game);
     game.update(1 / 60, input);
-    game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30 - 110, 0, WORLD_WIDTH - VIEW.width);
+    game.camera.x = clamp(game.player.x - 470 + game.player.facing * 30 - 40, 0, WORLD_WIDTH - VIEW.width);
     game.promptText = game.contextPrompt() || 'E · GATHER REEDS';
     // The haul reads in the world and in the HUD at once.
     if (reed !== null) {
