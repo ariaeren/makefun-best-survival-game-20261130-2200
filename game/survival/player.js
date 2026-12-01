@@ -65,7 +65,9 @@ export function feedBody(player, dt) {
     player.health = Math.max(0, player.health - SURVIVAL.starveDamage * dt);
     return { starving: true };
   }
-  if (player.hunger > 55 && player.health < 100) {
+  // A body already at zero health is dead, not quietly mending: without this guard a full belly
+  // out-heals every bite the moment health touches zero, and the hounds can never take their due.
+  if (player.health > 0 && player.hunger > 55 && player.health < 100) {
     player.health = Math.min(100, player.health + SURVIVAL.regenPerSecond * dt);
   }
   return { starving: false };

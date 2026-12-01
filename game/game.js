@@ -58,6 +58,8 @@ export class Game {
     this.elapsed += dt;
     const step = Math.min(dt, 0.05);
     if (this.dead) {
+      // The end screen says it better; a stale hint line would sit across it.
+      this.toast = '';
       if (input.consume('restart')) this.reset({ day: this.day, timeOfDay: 0.16 });
       return;
     }
@@ -141,6 +143,7 @@ export class Game {
       if (bite !== null) {
         this.events.push('bite');
         const wasDead = takeBite(this.player, bite.bite);
+        if (wasDead) this.dead = true;
         this.toast = wasDead ? 'The hounds take their due.' : `A hound bites — ${Math.round(this.player.health)} health left.`;
       }
     }
