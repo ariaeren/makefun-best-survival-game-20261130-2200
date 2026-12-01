@@ -365,10 +365,18 @@ export class Game {
   }
 
   raiseHeldBuild() {
-    const held = heldItem(this.bag);
-    if (held === null || !['campfire', 'leanto', 'fence'].includes(held.item)) {
-      this.toast = 'Nothing to raise: craft a campfire, a fence or a lean-to.';
-      return;
+    const buildable = ['campfire', 'leanto', 'fence'];
+    let held = heldItem(this.bag);
+    if (held === null || !buildable.includes(held.item)) {
+      // Crafting drops the thing into the first free slot, not the picked one. Raising therefore
+      // looks through the satchel for a build before it tells the player they have nothing.
+      const index = this.bag.slots.findIndex((slot) => slot !== null && buildable.includes(slot.item));
+      if (index === -1) {
+        this.toast = 'Nothing to raise: craft a campfire, a fence or a lean-to.';
+        return;
+      }
+      this.bag.selected = index;
+      held = this.bag.slots[index];
     }
     const built = placeStructure(this.bag, this.structures, held.item, this.player.x, this.player.facing);
     if (built === null) {
